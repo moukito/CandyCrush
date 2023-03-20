@@ -290,13 +290,13 @@ def detecte_diagonale(grille, pions):
         if x_align:
             if ((xp+1, yp+(order*(-1 if i else 1))) in voisins
               or (xp-1, yp+(order*(-1 if i else 1))) in voisins 
-              or (xp+2(order*(-1 if i else 1) >= 0 and xp+2(order*(-1 if i else 1) < len(grille)) and (grille[yp][xp+2(order*(-1 if i else 1))] == grille[yp][xp])))):
+              or (xp+2*(order*(-1 if i else 1) >= 0 and xp+2*(order*(-1 if i else 1) < len(grille)) and (grille[yp][xp+2*(order*(-1 if i else 1))] == grille[yp][xp])))):
                 detecte = True
                 i = -1
         else:
             if ((pions[i][0]+1, pions[i][1]+(order*(-1 if i else 1))) in voisins
               or (pions[i][0]-1, pions[i][1]+(order*(-1 if i else 1))) in voisins 
-              or (yp+2(order*(-1 if i else 1) >= 0 and yp+2(order*(-1 if i else 1) < len(grille)) and (grille[yp+2(order*(-1 if i else 1))][xp] == grille[yp][xp])))):
+              or (yp+2*(order*(-1 if i else 1) >= 0 and yp+2*(order*(-1 if i else 1) < len(grille)) and (grille[yp+2*(order*(-1 if i else 1))][xp] == grille[yp][xp])))):
                 detecte = True
                 i = -1
     return detecte
