@@ -82,11 +82,29 @@ def echange(grille, x1, y1, x2, y2):
     grille[y1][x1], grille[y2][x2] = grille[y2][x2], grille[y1][x1]
 
 def detecte_voisins(grille, x, y):
+    """
+    Detecte les bonbons du même type dans les cases autours d'un bonbon
+
+    Parameters
+    ----------
+    grille : list
+        Correspond à notre liste 2D.
+    x : int
+        Correspond à la coordonnée le long d'une ligne
+    y : int
+        Correspond à la coordonnée le long d'une colonne
+
+    Returns
+    -------
+    voisins : list
+        Correspond à la liste des coordonnées (sous formes de tuples) des voisins du même type
+
+    """
     voisins = []
     type_bonbon = grille[y][x]
     for i in range(x-1,x+2):
         for j in range(y-1, y+2):
-            if i >= 0 and j >= 0 and i < len(grille) and j < len(grille) and i != x and j != y and grille[j][i] == type_bonbon:
+            if i != x and j != y and grille[j][i] == type_bonbon:
                 voisins.append((i, j))
     return voisins
 
@@ -94,24 +112,56 @@ def detecte_voisins(grille, x, y):
 def detecte_coordonnees_combinaison(grille, x, y):
     """
     Renvoie une liste contenant les coordonnées de tous les bonbons
-    appartenant à la combinaison du bonbon (i, j).
+    appartenant à la combinaison du bonbon (x, y).
 
     Parameters
     ----------
     grille : list
         Correspond à notre liste2D de base.
-    i : int
+    x : int
         Correspond à la coordonnée le long d'une ligne du bonbon qu'on veut étudier.
-    j : int
+    y : int
         Correspond à la coordonnée le long d'une colonne du bonbon qu'on veut étudier.
     Returns
     -------
     affichage : Renvoie une liste de coordonnées
     """
-    return
+    combinaison = []
+    if x != 0 and x != len(grille) - 1 and y != 0 and x != len(grille) - 1:
+        voisins = detecte_voisins(grille, x, y)
+        if (x-1, y) in voisins and (x+1, y) in voisins:
+            combinaison.append((x-1, y))
+            combinaison.append((x+1, y))
+        elif (x, y-1) in voisins and (x, y+1) in voisins:
+            combinaison.append((x, y-1))
+            combinaison.append((x, y+1))
+
+    return combinaison
 
 def detecte_toutes_combinaisons(grille):
-    pass
+    """
+    Detecte l'ensemble des combinaisons présentes sur la grille
+
+    Parameters
+    ----------
+    grille : list
+        Correspond à notre liste2D de base.
+
+    Returns
+    -------
+    liste_combinaisons : list of list
+        Correspond à la liste des listes de coordonnées des combinaisons 
+    """
+    coord_combinaisons = []
+    liste_combinaisons = []
+    for x in range(len(grille)):
+        for y in range(len(grille)):
+            if (x, y) not in coord_combinaisons:
+                combi_detectee = detecte_coordonnees_combinaison(grille, x, y)
+                if len(combi_detectee) != 0:
+                    coord_combinaisons += combi_detectee
+                    liste_combinaisons.append(combi_detectee)
+    return liste_combinaisons
 
 
 def test_detecte_coordonnes_combinaison():
