@@ -7,6 +7,7 @@
 # remplissage sans nouvelle combinaison et debut du jeu
 # verifier bordure
 
+from random import randint
 import matplotlib.pyplot as plt
 
 
@@ -46,10 +47,19 @@ def creer_grille(taille):
     -------
     affichage : liste
     """
-    return
+    liste2D=[]
+    couleurs_bonbons=['r','v','j','b']
+    for i in range(taille):
+        sous_liste=[]
+        for j in range(taille):
+            v=randint(0,3)
+            sous_liste.append(couleurs_bonbons[v])
+        liste2D.append(sous_liste)
+    res=liste2D
+    return res
 
 
-def echange(grille, x, y, direction):
+def echange(grille, x1, y1, x2, y2):
     """
     Permet d'échanger deux bonbons dans la grille
 
@@ -69,7 +79,16 @@ def echange(grille, x, y, direction):
     affichage : Grille avec les différentes modifications
 
     """
-    return
+    grille[y1][x1], grille[y2][x2] = grille[y2][x2], grille[y1][x1]
+
+def detecte_voisins(grille, x, y):
+    voisins = []
+    type_bonbon = grille[y][x]
+    for i in range(x-1,x+2):
+        for j in range(y-1, y+2):
+            if i >= 0 and j >= 0 and i < len(grille) and j < len(grille) and i != x and j != y and grille[j][i] == type_bonbon:
+                voisins.append((i, j))
+    return voisins
 
 
 def detecte_coordonnees_combinaison(grille, x, y):
@@ -91,8 +110,11 @@ def detecte_coordonnees_combinaison(grille, x, y):
     """
     return
 
+def detecte_toutes_combinaisons(grille):
+    pass
 
-def test_detecte_coordonnes_combinaise():
+
+def test_detecte_coordonnes_combinaison():
     """
     Test la fonction detecte_coordonnees_combinaison(grille, i, j).
     Pour chaque cas de test, affiche True si le test passe, False sinon
