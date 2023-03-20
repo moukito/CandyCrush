@@ -10,6 +10,8 @@
 from random import randint
 import matplotlib.pyplot as plt
 
+MAX_COULEURS = 4
+
 
 def affichage_grille(grille, nb_type_bonbons):
     """
@@ -67,12 +69,10 @@ def echange(grille, x1, y1, x2, y2):
     ----------
     grille : list
         Correspond à notre liste 2D.
-    x : int
-        Correspond à la coordonnée le long d'une ligne
-    y : int
-        Correspond à la coordonnée le long d'une colonne
-    direction : str
-        Correspond à une direction (haut,bas,gauche,droite) pour lequel on souhaite faire un echange.
+    x1, x2 : int
+        Correspond à la coordonnée le long d'une ligne de chaque bonbon
+    y1, y2 : int
+        Correspond à la coordonnée le long d'une colonne de chaque bonbon
 
     Returns
     -------
@@ -96,7 +96,7 @@ def detecte_voisins(grille, x, y):
 
     Returns
     -------
-    voisins : list
+    voisins : list of tuple
         Correspond à la liste des coordonnées (sous formes de tuples) des voisins du même type
 
     """
@@ -149,7 +149,7 @@ def detecte_toutes_combinaisons(grille):
 
     Returns
     -------
-    liste_combinaisons : list of list
+    liste_combinaisons : list of list of tuple
         Correspond à la liste des listes de coordonnées des combinaisons 
     """
     coord_combinaisons = []
@@ -193,7 +193,7 @@ def remplissage(grille, x, y):
     -------
     None.
     """
-
+    grille[y][x] = randint(1, MAX_COULEURS)
 
 def descente(grille, x, y):
     """
@@ -212,7 +212,11 @@ def descente(grille, x, y):
     -------
     None.
     """
-
+    ybas = y
+    for i in range(y-1, -1):
+        if grille[i][x] == 0:
+            ybas = i
+    grille[ybas][x], grille[y][x] = grille[y][x], 0
 
 def effacer_pion(grille, x, y):
     """
@@ -231,7 +235,7 @@ def effacer_pion(grille, x, y):
     -------
     None.
     """
-
+    grille[y][x] = 0
 
 def arret_du_jeu(grille):
     """
@@ -259,7 +263,7 @@ def detecte_diagonale(grille, pions):
     grille : list
         Grille de jeu.
 
-    pions : list
+    pions : list of tuple
         liste de deux pions dont on veut verifier si la combinaison est encore possible.
 
     Returns
@@ -267,7 +271,27 @@ def detecte_diagonale(grille, pions):
     booleen : bool
         renvoie True si un combinaison est toujours possible False sinon.
     """
-    return booleen
+    detecte = False
+    i = 0
+    x_align = True if pions[0][0] == pions[1][0] else False
+    order = 1 if ((pions[0][0] > pions[1][0]) if x_align else (pions[0][1] > pions[1][1])) else -1
+    while i < 2 and i != -1:
+        voisins = detecte_voisins(grille, pions[i][1], pions[i][0])
+        xp = pions[i][0]
+        yp = pions[i][1]
+        if x_align:
+            if ((xp+1, yp+(order*(-1 if i else 1))) in voisins
+              or (xp-1, yp+(order*(-1 if i else 1))) in voisins 
+              or (xp+2(order*(-1 if i else 1) >= 0 and xp+2(order*(-1 if i else 1) < len(grille)) and (grille[yp][xp+2(order*(-1 if i else 1))] == grille[yp][xp])))):
+                detecte = True
+                i = -1
+        else:
+            if ((pions[i][0]+1, pions[i][1]+(order*(-1 if i else 1))) in voisins
+              or (pions[i][0]-1, pions[i][1]+(order*(-1 if i else 1))) in voisins 
+              or (yp+2(order*(-1 if i else 1) >= 0 and yp+2(order*(-1 if i else 1) < len(grille)) and (grille[yp+2(order*(-1 if i else 1))][xp] == grille[yp][xp])))):
+                detecte = True
+                i = -1
+    return detecte
 
 
 def incrementer_score(nb_pion_detruit):
