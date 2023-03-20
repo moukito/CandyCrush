@@ -7,10 +7,10 @@
 # remplissage sans nouvelle combinaison et debut du jeu
 # verifier bordure
 
-from random import randint
 import matplotlib.pyplot as plt
 
 MAX_COULEURS = 4
+import random
 
 
 def affichage_grille(grille, nb_type_bonbons):
@@ -45,20 +45,15 @@ def creer_grille(taille):
         Correspond au nombre de colonnes et de lignes de la liste 2D.
 
     Returns
-
     -------
     affichage : liste
     """
-    liste2D=[]
-    couleurs_bonbons=['r','v','j','b']
+    liste2D = []
     for i in range(taille):
-        sous_liste=[]
+        liste2D.append(list())
         for j in range(taille):
-            v=randint(0,3)
-            sous_liste.append(couleurs_bonbons[v])
-        liste2D.append(sous_liste)
-    res=liste2D
-    return res
+            liste2D[i].append(random.randint(0, 3))
+    return liste2D
 
 
 def echange(grille, x1, y1, x2, y2):
@@ -112,15 +107,15 @@ def detecte_voisins(grille, x, y):
 def detecte_coordonnees_combinaison(grille, x, y):
     """
     Renvoie une liste contenant les coordonnées de tous les bonbons
-    appartenant à la combinaison du bonbon (x, y).
+    appartenant à la combinaison du bonbon (i, j).
 
     Parameters
     ----------
     grille : list
         Correspond à notre liste2D de base.
-    x : int
+    i : int
         Correspond à la coordonnée le long d'une ligne du bonbon qu'on veut étudier.
-    y : int
+    j : int
         Correspond à la coordonnée le long d'une colonne du bonbon qu'on veut étudier.
     Returns
     -------
@@ -164,7 +159,7 @@ def detecte_toutes_combinaisons(grille):
     return liste_combinaisons
 
 
-def test_detecte_coordonnes_combinaison():
+def test_detecte_coordonnes_combinaise():
     """
     Test la fonction detecte_coordonnees_combinaison(grille, i, j).
     Pour chaque cas de test, affiche True si le test passe, False sinon
@@ -193,7 +188,7 @@ def remplissage(grille, x, y):
     -------
     None.
     """
-    grille[y][x] = randint(1, MAX_COULEURS)
+    grille[y][x] = random.randint(1, MAX_COULEURS)
 
 def descente(grille, x, y):
     """
@@ -251,6 +246,19 @@ def arret_du_jeu(grille):
     fin : bool
         Renvoie True si aucune combinaison est possible.
     """
+    fin = True
+    for i in range(len(grille)):
+        for j in range(len(grille[0])):
+            if i != len(grille) - 1:
+                fin = not (
+                    grille[i][j] == grille[i + 1][j]
+                    and detecte_diagonale(grille, [(i, j), (i + 1, j)])
+                )
+            if j != len(grille[0]) - 1 and fin:
+                fin = not (
+                    grille[i][j] == grille[i][j + 1]
+                    and detecte_diagonale(grille, [(i, j), (i, j + 1)])
+                )
     return fin
 
 
@@ -294,21 +302,24 @@ def detecte_diagonale(grille, pions):
     return detecte
 
 
-def incrementer_score(nb_pion_detruit):
+def incrementer_score(score, nb_pion_detruit):
     """
-    Permet d'incrémenter le score du montant de points gagné.
+    Permet d'incrémenter le score du montant de points gagné en fonction du combo.
 
     Parameters
     ----------
     nb_pion_detruit : int
         Correspond au nombre de pions détruit lors du dernier échange.
 
+    score : int
+        Valeur actuelle du score du joueur
+
     Returns
     -------
     score : int
-        Valeur à ajouter au score actuel.
+        Valeur finale du score du joueur.
     """
-    return score
+    return score + 100 * (nb_pion_detruit - 2)
 
 
 # =============================================================================
@@ -339,5 +350,12 @@ def affichage_terminal(grille):
         print(*i, end="\n")
 
 
-liste = [[0, 0, 0, 0, 0, 0, 0], [1, 1, 1, 1, 1, 1, 1]]
-affichage_terminal(liste)
+def main():
+    grille = creer_grille(int(input("taille de la grille")))
+    affichage_terminal(grille)
+    input("Quelle bonbon voulez-vous échanger ?")
+
+
+grille = creer_grille(5)
+while True:
+    affichage_grille(grille, 4)
