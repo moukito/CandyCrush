@@ -8,9 +8,9 @@
 # verifier bordure
 
 import matplotlib.pyplot as plt
+import random
 
 MAX_COULEURS = 4
-import random
 
 
 def affichage_grille(grille, nb_type_bonbons):
@@ -76,6 +76,7 @@ def echange(grille, x1, y1, x2, y2):
     """
     grille[y1][x1], grille[y2][x2] = grille[y2][x2], grille[y1][x1]
 
+
 def detecte_voisins(grille, x, y):
     """
     Detecte les bonbons du même type dans les cases autours d'un bonbon
@@ -97,8 +98,8 @@ def detecte_voisins(grille, x, y):
     """
     voisins = []
     type_bonbon = grille[y][x]
-    for i in range(x-1,x+2):
-        for j in range(y-1, y+2):
+    for i in range(x - 1, x + 2):
+        for j in range(y - 1, y + 2):
             if i != x and j != y and grille[j][i] == type_bonbon:
                 voisins.append((i, j))
     return voisins
@@ -124,14 +125,15 @@ def detecte_coordonnees_combinaison(grille, x, y):
     combinaison = []
     if x != 0 and x != len(grille) - 1 and y != 0 and x != len(grille) - 1:
         voisins = detecte_voisins(grille, x, y)
-        if (x-1, y) in voisins and (x+1, y) in voisins:
-            combinaison.append((x-1, y))
-            combinaison.append((x+1, y))
-        elif (x, y-1) in voisins and (x, y+1) in voisins:
-            combinaison.append((x, y-1))
-            combinaison.append((x, y+1))
+        if (x - 1, y) in voisins and (x + 1, y) in voisins:
+            combinaison.append((x - 1, y))
+            combinaison.append((x + 1, y))
+        elif (x, y - 1) in voisins and (x, y + 1) in voisins:
+            combinaison.append((x, y - 1))
+            combinaison.append((x, y + 1))
 
     return combinaison
+
 
 def detecte_toutes_combinaisons(grille):
     """
@@ -190,6 +192,7 @@ def remplissage(grille, x, y):
     """
     grille[y][x] = random.randint(1, MAX_COULEURS)
 
+
 def descente(grille, x, y):
     """
     Permet de faire descendre un pion au plus bas possible en fonction de ses coordonnées (x,y).
@@ -208,10 +211,11 @@ def descente(grille, x, y):
     None.
     """
     ybas = y
-    for i in range(y-1, -1):
+    for i in range(y - 1, -1):
         if grille[i][x] == 0:
             ybas = i
     grille[ybas][x], grille[y][x] = grille[y][x], 0
+
 
 def effacer_pion(grille, x, y):
     """
@@ -232,6 +236,7 @@ def effacer_pion(grille, x, y):
     """
     grille[y][x] = 0
 
+
 def arret_du_jeu(grille):
     """
     Vérifie si au moins une combinaison est encore possible.
@@ -251,13 +256,13 @@ def arret_du_jeu(grille):
         for j in range(len(grille[0])):
             if i != len(grille) - 1:
                 fin = not (
-                    grille[i][j] == grille[i + 1][j]
-                    and detecte_diagonale(grille, [(i, j), (i + 1, j)])
+                        grille[i][j] == grille[i + 1][j]
+                        and detecte_diagonale(grille, [(i, j), (i + 1, j)])
                 )
             if j != len(grille[0]) - 1 and fin:
                 fin = not (
-                    grille[i][j] == grille[i][j + 1]
-                    and detecte_diagonale(grille, [(i, j), (i, j + 1)])
+                        grille[i][j] == grille[i][j + 1]
+                        and detecte_diagonale(grille, [(i, j), (i, j + 1)])
                 )
     return fin
 
@@ -288,15 +293,19 @@ def detecte_diagonale(grille, pions):
         xp = pions[i][0]
         yp = pions[i][1]
         if x_align:
-            if ((xp+1, yp+(order*(-1 if i else 1))) in voisins
-              or (xp-1, yp+(order*(-1 if i else 1))) in voisins 
-              or (xp+2*(order*(-1 if i else 1) >= 0 and xp+2*(order*(-1 if i else 1) < len(grille)) and (grille[yp][xp+2*(order*(-1 if i else 1))] == grille[yp][xp])))):
+            if ((xp + 1, yp + (order * (-1 if i else 1))) in voisins
+                    or (xp - 1, yp + (order * (-1 if i else 1))) in voisins
+                    or (xp + 2 * (
+                            order * (-1 if i else 1) >= 0 and xp + 2 * (order * (-1 if i else 1) < len(grille)) and (
+                            grille[yp][xp + 2 * (order * (-1 if i else 1))] == grille[yp][xp])))):
                 detecte = True
                 i = -1
         else:
-            if ((pions[i][0]+1, pions[i][1]+(order*(-1 if i else 1))) in voisins
-              or (pions[i][0]-1, pions[i][1]+(order*(-1 if i else 1))) in voisins 
-              or (yp+2*(order*(-1 if i else 1) >= 0 and yp+2*(order*(-1 if i else 1) < len(grille)) and (grille[yp+2*(order*(-1 if i else 1))][xp] == grille[yp][xp])))):
+            if ((pions[i][0] + 1, pions[i][1] + (order * (-1 if i else 1))) in voisins
+                    or (pions[i][0] - 1, pions[i][1] + (order * (-1 if i else 1))) in voisins
+                    or (yp + 2 * (
+                            order * (-1 if i else 1) >= 0 and yp + 2 * (order * (-1 if i else 1) < len(grille)) and (
+                            grille[yp + 2 * (order * (-1 if i else 1))][xp] == grille[yp][xp])))):
                 detecte = True
                 i = -1
     return detecte
@@ -353,7 +362,11 @@ def affichage_terminal(grille):
 def main():
     grille = creer_grille(int(input("taille de la grille")))
     affichage_terminal(grille)
-    input("Quelle bonbon voulez-vous échanger ?")
+    x1 = int(input("Quelle bonbon voulez-vous échanger ?\nCoordonnée en x : "))
+    y1 = int(input("\nCoordonnée en y : "))
+    x2 = int(input("\navec quel bonbon ?\nCoordonnée en x : "))
+    y2 = int(input("Coordonnée en y : "))
+    echange(grille, x1, y1, x2, y2)
 
 
 grille = creer_grille(5)
