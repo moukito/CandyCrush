@@ -6,6 +6,7 @@
 # def direction
 # remplissage sans nouvelle combinaison et debut du jeu
 # verifier bordure
+# fix les fonctions donnée au début
 
 import matplotlib.pyplot as plt
 import random
@@ -108,15 +109,15 @@ def detecte_voisins(grille, x, y):
 def detecte_coordonnees_combinaison(grille, x, y):
     """
     Renvoie une liste contenant les coordonnées de tous les bonbons
-    appartenant à la combinaison du bonbon (i, j).
+    appartenant à la combinaison du bonbon (x, y).
 
     Parameters
     ----------
     grille : list
         Correspond à notre liste2D de base.
-    i : int
+    x : int
         Correspond à la coordonnée le long d'une ligne du bonbon qu'on veut étudier.
-    j : int
+    y : int
         Correspond à la coordonnée le long d'une colonne du bonbon qu'on veut étudier.
     Returns
     -------
@@ -131,7 +132,6 @@ def detecte_coordonnees_combinaison(grille, x, y):
         elif (x, y - 1) in voisins and (x, y + 1) in voisins:
             combinaison.append((x, y - 1))
             combinaison.append((x, y + 1))
-
     return combinaison
 
 
@@ -359,16 +359,24 @@ def affichage_terminal(grille):
         print(*i, end="\n")
 
 
-def main():
+# TODO
+if "__main__" == __name__:
+    score = int()
     grille = creer_grille(int(input("taille de la grille")))
     affichage_terminal(grille)
-    x1 = int(input("Quelle bonbon voulez-vous échanger ?\nCoordonnée en x : "))
-    y1 = int(input("\nCoordonnée en y : "))
-    x2 = int(input("\navec quel bonbon ?\nCoordonnée en x : "))
-    y2 = int(input("Coordonnée en y : "))
-    echange(grille, x1, y1, x2, y2)
-
-
-grille = creer_grille(5)
-while True:
-    affichage_grille(grille, 4)
+    while not arret_du_jeu():
+        x1 = int(input("Quelle bonbon voulez-vous échanger ?\nCoordonnée en x : "))
+        y1 = int(input("\nCoordonnée en y : "))
+        x2 = int(input("\navec quel bonbon ?\nCoordonnée en x : "))
+        y2 = int(input("Coordonnée en y : "))
+        echange(grille, x1, y1, x2, y2)
+        voisins = detecte_voisins(grille, x1, y1)
+        if len(voisins) >= 2:
+            for i in voisins:
+                effacer_pion(grille, i[0], [1])
+                descente(grille)
+        detecte_voisins(grille, x2, y2)
+        effacer_pion(grille, x, y)
+        descente(grille, x, y)
+        remplissage(grille, x, y)
+    print(f"la partie est terminée vous avez {score} points !")
