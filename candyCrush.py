@@ -362,21 +362,20 @@ def affichage_terminal(grille):
 # TODO
 if "__main__" == __name__:
     score = int()
-    grille = creer_grille(int(input("taille de la grille")))
-    affichage_terminal(grille)
-    while not arret_du_jeu():
+    grille = creer_grille(int(input("taille de la grille : ")))
+    while not arret_du_jeu(grille): # TODO : fix la fonction arret du jeu (boucle infini)
+        affichage_terminal(grille)
         x1 = int(input("Quelle bonbon voulez-vous échanger ?\nCoordonnée en x : "))
         y1 = int(input("\nCoordonnée en y : "))
         x2 = int(input("\navec quel bonbon ?\nCoordonnée en x : "))
         y2 = int(input("Coordonnée en y : "))
         echange(grille, x1, y1, x2, y2)
-        voisins = detecte_voisins(grille, x1, y1)
+        voisins = detecte_coordonnees_combinaison(grille, x1,
+                                                  y1)  # TODO : trier les voisins du plus haut vers le plus bas
         if len(voisins) >= 2:
-            for i in voisins:
-                effacer_pion(grille, i[0], [1])
-                descente(grille)
-        detecte_voisins(grille, x2, y2)
-        effacer_pion(grille, x, y)
-        descente(grille, x, y)
-        remplissage(grille, x, y)
+            for i in range(len(voisins)):
+                effacer_pion(grille, voisins[i][0], voisins[i][1])
+                if voisins[i][1] != 0:
+                    descente(grille, voisins[i][0], voisins[i - 1][1])
+                remplissage(grille, voisins[i][0], 0)
     print(f"la partie est terminée vous avez {score} points !")
