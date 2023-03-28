@@ -2,13 +2,6 @@
 # -*- coding: utf-8 -*-
 
 # groupe 4
-# def couleurs
-# def direction
-# remplissage sans nouvelle combinaison et debut du jeu
-# verifier bordure
-# fix les fonctions donnée au début
-# fix generation sans fin
-# fix score
 
 import matplotlib.pyplot as plt
 import random
@@ -38,7 +31,7 @@ def affichage_grille(grille, nb_type_bonbons):
     plt.pause(0.1)
 
 
-def creer_grille(taille):
+def creer_random(taille):
     """
     Permet de creer notre toute première liste 2D
 
@@ -57,6 +50,14 @@ def creer_grille(taille):
         for j in range(taille):
             liste2D[i].append(random.randint(1, 4))
     return liste2D
+
+def creer_grille(taille):
+    grille = creer_random(taille)
+    enleve_combinaisons(grille)
+    while arret_du_jeu(grille):
+        grille = creer_random(taille)
+        enleve_combinaisons(grille)
+    return grille
 
 
 def echange(grille, x1, y1, x2, y2):
@@ -156,8 +157,11 @@ def detecte_coordonnees_combinaison(grille, x, y):
         nb += len(combinaison) + 1
         while len(combinaison) != 0:
             case = combinaison.pop()
-            effacer_pion(grille, case[0], case[1])
-            combinaison += detecte_adjacents(grille, case[0], case[1])
+            if grille[case[0]][case[1]] != 0:
+                type = grille[case[0]][case[1]]
+                effacer_pion(grille, case[0], case[1])
+                combinaison += detecte_adjacents_type(grille, case[0], case[1], type)
+                nb += 1
     return nb
 
 def detecte_toutes_combinaisons(grille):
@@ -426,7 +430,6 @@ def affichage_terminal(grille):
 if "__main__" == __name__:
     score = int()
     grille = creer_grille(int(input("taille de la grille : ")))
-    enleve_combinaisons(grille)
 
     while not arret_du_jeu(grille):
         print()
