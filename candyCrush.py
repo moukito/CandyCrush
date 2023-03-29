@@ -3,6 +3,8 @@
 
 # groupe 4
 
+# TODO : commenter et (re)faire les docstrings 
+
 import matplotlib.pyplot as plt
 import random
 
@@ -280,15 +282,13 @@ def arret_du_jeu(grille):
     fin = True
 
     for i in range(len(grille)):
-        for j in range(len(grille) - 1):
+        for j in range(len(grille)):
             if fin:
-                fin = not(detecte_diagonale(grille, [(i, j), (i, j + 1)]))
-            if fin:
-                fin = not(detecte_diagonale(grille, [(j, i), (j + 1, i)]))
+                fin = not(detecte_diagonale(grille, i, j))
     return fin
 
 
-def detecte_diagonale(grille, pions):
+def detecte_diagonale(grille, x, y):
     """
     Permet de vérifier qu'une combinaison est toujours possible autour d'un couple de pions.
 
@@ -306,55 +306,16 @@ def detecte_diagonale(grille, pions):
         renvoie True si une combinaison est toujours possible False sinon.
     """
 
-    # TODO : utiliser un seul pion dans la fonction au lieu de 2 (flemme de toute refaire maintenant, bon courage futur moi)
-
     detecte = False
-    if grille[pions[0][1]][pions[0][0]] == grille[pions[1][1]][pions[1][0]]:
-        # Cas 1 :
-        #    0 1 1
-        #    1 0 0
-        if pions[0][0] == pions[1][0]:
-            align = False # Aligné verticalement
-        else:
-            align = True  # Aligné horizontalement
-
-        if align:
-            if pions[0][1] > pions[1][1]:
-                order = 1
-            else:
-                order = -1
-        else:
-            if pions[0][0] > pions[1][0]:
-                order = 1
-            else:
-                order = -1
-
-        a, b = (-1, 1) if order else (1, -1)
-        if align:
-            cases = [(pions[0][0] + a, pions[0][1]), (pions[1][0] + b, pions[0][1])]
-        else:
-            cases = [(pions[0][0], pions[0][1] + a), (pions[1][0], pions[1][1] + b)]
-        voisins = [
-            detecte_adjacents_type(grille, cases[0][0], cases[0][1], grille[pions[0][1]][pions[0][0]]), 
-            detecte_adjacents_type(grille, cases[1][0], cases[1][1], grille[pions[0][1]][pions[0][0]])
-        ]
-
-        for i in [0, 1]:
-            voisins_actuel = voisins[i]
-            exclu = pions[i]
-            for voisin in voisins_actuel:
-                if exclu != voisin:
-                    detecte = True
-    else:
-        # Cas 2 :
-        #    0 1 0
-        #    1 0 1
-        for pion in pions:
-            voisins = detecte_voisins(grille, pion[0], pion[1])
-            if len(voisins) > 1:
-                for voisin in voisins:
-                    if (voisin[0] + 2, voisin[1]) in voisins or (voisin[0], voisin[1] + 2) in voisins:
-                        detecte = True
+    voisins = detecte_voisins(grille, x, y)
+    if len(voisins) > 1:
+        for voisin in voisins:
+            if (voisin[0] + 2, voisin[1]) in voisins or (voisin[0], voisin[1] + 2) in voisins:
+                detecte = True
+        if not(detecte):
+            for voisin in voisins:
+                if (voisin[0] + 2, voisin[1] - 1) in voisins or (voisin[0] + 2, voisin[1] + 1) in voisins or (voisin[0] - 1, voisin[1] + 2) in voisins or (voisin[0] + 1, voisin[1] + 2) in voisins:
+                  detecte = True
     return detecte
 
 def enleve_combinaisons(grille):
@@ -425,8 +386,6 @@ def affichage_terminal(grille):
     for i in grille:
         print(*i, end="\n")
 
-
-# TODO
 if "__main__" == __name__:
     score = int()
     grille = creer_grille(int(input("taille de la grille : ")))
@@ -441,5 +400,5 @@ if "__main__" == __name__:
         echange(grille, x1, y1, x2, y2)
 
         score += enleve_combinaisons(grille)
-        
+    
     print(f"\nLa partie est terminée, vous avez {score} points !")
