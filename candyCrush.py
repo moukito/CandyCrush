@@ -2,11 +2,8 @@
 # -*- coding: utf-8 -*-
 
 # groupe 4
-# def couleurs
-# def direction
-# remplissage sans nouvelle combinaison et debut du jeu
-# verifier bordure
-# fix les fonctions donnée au début
+
+# TODO : commenter et (re)faire les docstrings 
 
 import matplotlib.pyplot as plt
 import random
@@ -36,7 +33,7 @@ def affichage_grille(grille, nb_type_bonbons):
     plt.pause(0.1)
 
 
-def creer_grille(taille):
+def creer_random(taille):
     """
     Permet de creer notre toute première liste 2D
 
@@ -53,8 +50,16 @@ def creer_grille(taille):
     for i in range(taille):
         liste2D.append(list())
         for j in range(taille):
-            liste2D[i].append(random.randint(0, 3))
+            liste2D[i].append(random.randint(1, 4))
     return liste2D
+
+def creer_grille(taille):
+    grille = creer_random(taille)
+    enleve_combinaisons(grille)
+    while arret_du_jeu(grille):
+        grille = creer_random(taille)
+        enleve_combinaisons(grille)
+    return grille
 
 
 def echange(grille, x1, y1, x2, y2):
@@ -98,13 +103,36 @@ def detecte_voisins(grille, x, y):
 
     """
     voisins = []
-    type_bonbon = grille[y][x]
-    for i in range(x - 1, x + 2):
-        for j in range(y - 1, y + 2):
-            if i != x and j != y and grille[j][i] == type_bonbon:
-                voisins.append((i, j))
+
+    if x >= 0 and y >= 0 and x < len(grille) and y < len(grille):
+        type_bonbon = grille[y][x]
+        for i in range(x - 1, x + 2):
+            for j in range(y - 1, y + 2):
+                if not(i == x and j == y) and i < len(grille) and j < len(grille) and i >= 0 and j >= 0 and grille[j][i] == type_bonbon:
+                    voisins.append((i, j))
     return voisins
 
+def detecte_adjacents(grille, x, y):
+    voisins = []
+
+    if x >= 0 and x < len(grille) and y >= 0 and y < len(grille):
+        cases = [(x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)]
+        for case in cases:
+            if case[0] >= 0 and case[0] < len(grille) and case[1] >= 0 and case[1] < len(grille) and grille[case[1]][case[0]] == grille[y][x]:
+                voisins.append(case)
+
+    return voisins
+
+def detecte_adjacents_type(grille, x, y, type):
+    voisins = []
+
+    if x >= 0 and x < len(grille) and y >= 0 and y < len(grille):
+        cases = [(x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)]
+        for case in cases:
+            if case[0] >= 0 and case[0] < len(grille) and case[1] >= 0 and case[1] < len(grille) and grille[case[1]][case[0]] == type:
+                voisins.append(case)
+
+    return voisins
 
 def detecte_coordonnees_combinaison(grille, x, y):
     """
@@ -123,17 +151,20 @@ def detecte_coordonnees_combinaison(grille, x, y):
     -------
     affichage : Renvoie une liste de coordonnées
     """
+    nb = 0
     combinaison = []
-    if x != 0 and x != len(grille) - 1 and y != 0 and x != len(grille) - 1:
-        voisins = detecte_voisins(grille, x, y)
-        if (x - 1, y) in voisins and (x + 1, y) in voisins:
-            combinaison.append((x - 1, y))
-            combinaison.append((x + 1, y))
-        elif (x, y - 1) in voisins and (x, y + 1) in voisins:
-            combinaison.append((x, y - 1))
-            combinaison.append((x, y + 1))
-    return combinaison
-
+    voisins = detecte_adjacents(grille, x, y)
+    if (x - 1, y) in voisins and (x + 1, y) in voisins or (x, y - 1) in voisins and (x, y + 1) in voisins:
+        combinaison += voisins
+        nb += len(combinaison) + 1
+        while len(combinaison) != 0:
+            case = combinaison.pop()
+            if grille[case[0]][case[1]] != 0:
+                type = grille[case[0]][case[1]]
+                effacer_pion(grille, case[0], case[1])
+                combinaison += detecte_adjacents_type(grille, case[0], case[1], type)
+                nb += 1
+    return nb
 
 def detecte_toutes_combinaisons(grille):
     """
@@ -149,19 +180,15 @@ def detecte_toutes_combinaisons(grille):
     liste_combinaisons : list of list of tuple
         Correspond à la liste des listes de coordonnées des combinaisons 
     """
-    coord_combinaisons = []
-    liste_combinaisons = []
+    tot = 0
     for x in range(len(grille)):
         for y in range(len(grille)):
-            if (x, y) not in coord_combinaisons:
-                combi_detectee = detecte_coordonnees_combinaison(grille, x, y)
-                if len(combi_detectee) != 0:
-                    coord_combinaisons += combi_detectee
-                    liste_combinaisons.append(combi_detectee)
-    return liste_combinaisons
+            if grille[y][x] != 0:
+                tot += detecte_coordonnees_combinaison(grille, x, y)
+    return tot
 
 
-def test_detecte_coordonnes_combinaise():
+def test_detecte_coordonnes_combinaison():
     """
     Test la fonction detecte_coordonnees_combinaison(grille, i, j).
     Pour chaque cas de test, affiche True si le test passe, False sinon
@@ -215,6 +242,7 @@ def descente(grille, x, y):
         if grille[i][x] == 0:
             ybas = i
     grille[ybas][x], grille[y][x] = grille[y][x], 0
+    print(y, ybas)
 
 
 def effacer_pion(grille, x, y):
@@ -252,22 +280,15 @@ def arret_du_jeu(grille):
         Renvoie True si aucune combinaison est possible.
     """
     fin = True
+
     for i in range(len(grille)):
-        for j in range(len(grille[0])):
-            if i != len(grille) - 1:
-                fin = not (
-                        grille[i][j] == grille[i + 1][j]
-                        and detecte_diagonale(grille, [(i, j), (i + 1, j)])
-                )
-            if j != len(grille[0]) - 1 and fin:
-                fin = not (
-                        grille[i][j] == grille[i][j + 1]
-                        and detecte_diagonale(grille, [(i, j), (i, j + 1)])
-                )
+        for j in range(len(grille)):
+            if fin:
+                fin = not(detecte_diagonale(grille, i, j))
     return fin
 
 
-def detecte_diagonale(grille, pions):
+def detecte_diagonale(grille, x, y):
     """
     Permet de vérifier qu'une combinaison est toujours possible autour d'un couple de pions.
 
@@ -282,36 +303,40 @@ def detecte_diagonale(grille, pions):
     Returns
     -------
     booleen : bool
-        renvoie True si un combinaison est toujours possible False sinon.
+        renvoie True si une combinaison est toujours possible False sinon.
     """
+
     detecte = False
-    i = 0
-    x_align = True if pions[0][0] == pions[1][0] else False
-    order = 1 if ((pions[0][0] > pions[1][0]) if x_align else (pions[0][1] > pions[1][1])) else -1
-    while i < 2 and i != -1:
-        voisins = detecte_voisins(grille, pions[i][1], pions[i][0])
-        xp = pions[i][0]
-        yp = pions[i][1]
-        if x_align:
-            if ((xp + 1, yp + (order * (-1 if i else 1))) in voisins
-                    or (xp - 1, yp + (order * (-1 if i else 1))) in voisins
-                    or (xp + 2 * (
-                            order * (-1 if i else 1) >= 0 and xp + 2 * (order * (-1 if i else 1) < len(grille)) and (
-                            grille[yp][xp + 2 * (order * (-1 if i else 1))] == grille[yp][xp])))):
+    voisins = detecte_voisins(grille, x, y)
+    if len(voisins) > 1:
+        for voisin in voisins:
+            if (voisin[0] + 2, voisin[1]) in voisins or (voisin[0], voisin[1] + 2) in voisins:
                 detecte = True
-                i = -1
-        else:
-            if ((pions[i][0] + 1, pions[i][1] + (order * (-1 if i else 1))) in voisins
-                    or (pions[i][0] - 1, pions[i][1] + (order * (-1 if i else 1))) in voisins
-                    or (yp + 2 * (
-                            order * (-1 if i else 1) >= 0 and yp + 2 * (order * (-1 if i else 1) < len(grille)) and (
-                            grille[yp + 2 * (order * (-1 if i else 1))][xp] == grille[yp][xp])))):
-                detecte = True
-                i = -1
+        if not(detecte):
+            for voisin in voisins:
+                if (voisin[0] + 2, voisin[1] - 1) in voisins or (voisin[0] + 2, voisin[1] + 1) in voisins or (voisin[0] - 1, voisin[1] + 2) in voisins or (voisin[0] + 1, voisin[1] + 2) in voisins:
+                  detecte = True
     return detecte
 
+def enleve_combinaisons(grille):
+    nb = detecte_toutes_combinaisons(grille)
+    tot = nb
+    while nb != 0:
+        for j in range(len(grille)-1, -1):
+            for i in range(len(grille)):
+                descente(grille, i, j)
 
-def incrementer_score(score, nb_pion_detruit):
+        for i in range(len(grille)):
+            for j in range(len(grille)):
+                if grille[j][i] == 0:
+                    remplissage(grille, i, j)
+        
+        nb = detecte_toutes_combinaisons(grille)
+        tot += nb
+    return incrementer_score(tot)
+
+# TODO : Prendre en compte la liste des combinaisons au lieu du nombre de pions détruits
+def incrementer_score(nb_pion_detruit):
     """
     Permet d'incrémenter le score du montant de points gagné en fonction du combo.
 
@@ -328,7 +353,10 @@ def incrementer_score(score, nb_pion_detruit):
     score : int
         Valeur finale du score du joueur.
     """
-    return score + 100 * (nb_pion_detruit - 2)
+    score = 0
+    if nb_pion_detruit != 0:
+        score = 100 * (nb_pion_detruit - 2)
+    return score
 
 
 # =============================================================================
@@ -358,24 +386,19 @@ def affichage_terminal(grille):
     for i in grille:
         print(*i, end="\n")
 
-
-# TODO
 if "__main__" == __name__:
     score = int()
     grille = creer_grille(int(input("taille de la grille : ")))
-    while not arret_du_jeu(grille): # TODO : fix la fonction arret du jeu (boucle infini)
+
+    while not arret_du_jeu(grille):
+        print()
         affichage_terminal(grille)
-        x1 = int(input("Quelle bonbon voulez-vous échanger ?\nCoordonnée en x : "))
-        y1 = int(input("\nCoordonnée en y : "))
-        x2 = int(input("\navec quel bonbon ?\nCoordonnée en x : "))
+        x1 = int(input("\nQuel bonbon voulez-vous échanger ?\nCoordonnée en x : "))
+        y1 = int(input("Coordonnée en y : "))
+        x2 = int(input("\nAvec quel bonbon ?\nCoordonnée en x : "))
         y2 = int(input("Coordonnée en y : "))
         echange(grille, x1, y1, x2, y2)
-        voisins = detecte_coordonnees_combinaison(grille, x1,
-                                                  y1)  # TODO : trier les voisins du plus haut vers le plus bas
-        if len(voisins) >= 2:
-            for i in range(len(voisins)):
-                effacer_pion(grille, voisins[i][0], voisins[i][1])
-                if voisins[i][1] != 0:
-                    descente(grille, voisins[i][0], voisins[i - 1][1])
-                remplissage(grille, voisins[i][0], 0)
-    print(f"la partie est terminée vous avez {score} points !")
+
+        score += enleve_combinaisons(grille)
+    
+    print(f"\nLa partie est terminée, vous avez {score} points !")
