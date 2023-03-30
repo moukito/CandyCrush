@@ -7,6 +7,8 @@
 
 import matplotlib.pyplot as plt
 import random
+import pygame
+import interface
 
 MAX_COULEURS = 4
 
@@ -386,7 +388,7 @@ def affichage_terminal(grille):
     for i in grille:
         print(*i, end="\n")
 
-if "__main__" == __name__:
+"""if "__main__" == __name__:
     score = int()
     grille = creer_grille(int(input("taille de la grille : ")))
 
@@ -400,5 +402,51 @@ if "__main__" == __name__:
         echange(grille, x1, y1, x2, y2)
 
         score += enleve_combinaisons(grille)
+    
+    print(f"\nLa partie est terminée, vous avez {score} points !")"""
+
+if "__main__" == __name__:
+    score = int()
+    grille = creer_grille(15)
+
+    clock = pygame.time.Clock()
+
+    pygame.init()
+
+    screen = pygame.display.set_mode((0, 0), pygame.FULLSCREEN)
+    pygame.display.set_caption("Victime-Brocoli")
+    icon = pygame.image.load("assets/icon.png").convert_alpha()
+    pygame.display.set_icon(icon)
+    pygame.mouse.set_visible(True)
+
+    pygame.draw.rect(
+        screen,
+        (200, 200, 200),
+        (0, 0, screen.get_width(), screen.get_height()), width=0)
+
+    dimension = pygame.display.get_window_size()
+
+    title_screen = pygame.image.load("assets/titleScreen2.jpg").convert_alpha()
+    title_screen = pygame.transform.scale(
+        title_screen,
+        dimension
+    )
+
+    rectangle = pygame.Rect(0, 0, dimension[0], dimension[1])
+
+    while not arret_du_jeu(grille):
+        canvas = pygame.Surface(screen.get_size())
+        canvas.blit(title_screen, rectangle)
+        interface.affichage(canvas, grille, screen.get_rect())
+        screen.blit(canvas, (0, 0))
+        pygame.display.update()
+        
+        """x1 = int(input("\nQuel bonbon voulez-vous échanger ?\nCoordonnée en x : "))
+        y1 = int(input("Coordonnée en y : "))
+        x2 = int(input("\nAvec quel bonbon ?\nCoordonnée en x : "))
+        y2 = int(input("Coordonnée en y : "))
+        echange(grille, x1, y1, x2, y2)
+
+        score += enleve_combinaisons(grille)"""
     
     print(f"\nLa partie est terminée, vous avez {score} points !")
