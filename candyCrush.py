@@ -240,11 +240,10 @@ def descente(grille, x, y):
     None.
     """
     ybas = y
-    for i in range(y - 1, -1):
+    for i in range(y, len(grille)):
         if grille[i][x] == 0:
             ybas = i
     grille[ybas][x], grille[y][x] = grille[y][x], 0
-    print(y, ybas)
 
 
 def effacer_pion(grille, x, y):
@@ -323,8 +322,18 @@ def detecte_diagonale(grille, x, y):
 def enleve_combinaisons(grille):
     nb = detecte_toutes_combinaisons(grille)
     tot = nb
+    
+    for j in range(len(grille)-1, -1, -1):
+        for i in range(len(grille)):
+            descente(grille, i, j)
+
+    for i in range(len(grille)):
+        for j in range(len(grille)):
+            if grille[j][i] == 0:
+                remplissage(grille, i, j)
+
     while nb != 0:
-        for j in range(len(grille)-1, -1):
+        for j in range(len(grille)-1, -1, -1):
             for i in range(len(grille)):
                 descente(grille, i, j)
 
@@ -407,13 +416,14 @@ def affichage_terminal(grille):
 
 if "__main__" == __name__:
     score = int()
-    grille = creer_grille(15)
+    grille = creer_grille(5)
 
     clock = pygame.time.Clock()
 
     pygame.init()
 
-    screen = pygame.display.set_mode((0, 0), pygame.FULLSCREEN)
+    #screen = pygame.display.set_mode((0, 0), pygame.FULLSCREEN)
+    screen = pygame.display.set_mode((0, 0), 0)
     pygame.display.set_caption("Victime-Brocoli")
     icon = pygame.image.load("assets/icon.png").convert_alpha()
     pygame.display.set_icon(icon)
@@ -434,19 +444,60 @@ if "__main__" == __name__:
 
     rectangle = pygame.Rect(0, 0, dimension[0], dimension[1])
 
-    while not arret_du_jeu(grille):
-        canvas = pygame.Surface(screen.get_size())
-        canvas.blit(title_screen, rectangle)
-        interface.affichage(canvas, grille, screen.get_rect())
-        screen.blit(canvas, (0, 0))
-        pygame.display.update()
-        
-        """x1 = int(input("\nQuel bonbon voulez-vous échanger ?\nCoordonnée en x : "))
-        y1 = int(input("Coordonnée en y : "))
-        x2 = int(input("\nAvec quel bonbon ?\nCoordonnée en x : "))
-        y2 = int(input("Coordonnée en y : "))
-        echange(grille, x1, y1, x2, y2)
+    run = True
+    draging = False 
+    ori_x, ori_y = -1, -1
+    pos = (-1, -1)
 
-        score += enleve_combinaisons(grille)"""
+    interface.init()
+    pygame.font.init()
+    font = pygame.font.SysFont("sans.ttf", 30)
+
+    while not arret_du_jeu(grille) and run:
+        clock.tick(0)
+        for event in pygame.event.get():
+            if event.type == pygame.QUIT:
+                run = False
+        
+            elif event.type == pygame.MOUSEBUTTONDOWN:
+                if event.button == 1:    
+                    pos = mouse_x, mouse_y = event.pos
+                    dimensions = screen.get_rect() 
+                    m = min(dimensions.width, dimensions.height)
+                    min_x, min_y = (dimensions.width - m) / 2, (dimensions.height - m) / 2
+                    if mouse_x >= min_x and mouse_x <= min_x + m and mouse_y >= min_y and mouse_y <= min_y + m:
+                        w = m / len(grille) 
+                        ori_x, ori_y = (mouse_x - min_x) // w, (mouse_y - min_y) // w
+                        draging = True
+
+            elif event.type == pygame.MOUSEBUTTONUP:
+                if event.button == 1:
+                    mouse_x, mouse_y = event.pos
+                    dimensions = screen.get_rect() 
+                    m = min(dimensions.width, dimensions.height)
+                    min_x, min_y = (dimensions.width - m) / 2, (dimensions.height - m) / 2
+                    w = m / len(grille)
+                    new_x, new_y = (mouse_x - min_x) // w, (mouse_y - min_y) // w
+                    if new_x == ori_x and abs(new_y - ori_y) == 1 or new_y == ori_y and abs(new_x - ori_x) == 1:
+                        echange(grille, int(ori_x), int(ori_y), int(new_x), int(new_y))
+                        score += enleve_combinaisons(grille)
+
+                    draging = False
+                    ori_x, ori_y = -1, -1
+                    pos = (-1, -1)
+
+            elif event.type == pygame.MOUSEMOTION:
+                if draging:
+                    pos = event.pos
+
+        if run:
+            canvas = title_screen.copy()
+            interface.affichage(canvas, grille, screen.get_rect(), pos, ori_x, ori_y)
+            screen.blit(canvas, (0, 0))
+
+            text = font.render(str(clock.get_fps()), True, (255, 255, 255))
+            screen.blit(text, (0, 0))
+            
+            pygame.display.update()
     
     print(f"\nLa partie est terminée, vous avez {score} points !")
