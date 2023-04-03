@@ -58,6 +58,7 @@ def creer_random(taille):
             liste2D[i].append(random.randint(1, 4))
     return liste2D
 
+
 def creer_grille(taille):
     grille = creer_random(taille)
     enleve_combinaisons(grille)
@@ -113,9 +114,11 @@ def detecte_voisins(grille, x, y):
         type_bonbon = grille[y][x]
         for i in range(x - 1, x + 2):
             for j in range(y - 1, y + 2):
-                if not(i == x and j == y) and i < len(grille) and j < len(grille) and i >= 0 and j >= 0 and grille[j][i] == type_bonbon:
+                if not (i == x and j == y) and i < len(grille) and j < len(grille) and i >= 0 and j >= 0 and grille[j][
+                    i] == type_bonbon:
                     voisins.append((i, j))
     return voisins
+
 
 def detecte_adjacents(grille, x, y):
     voisins = []
@@ -123,10 +126,12 @@ def detecte_adjacents(grille, x, y):
     if x >= 0 and x < len(grille) and y >= 0 and y < len(grille):
         cases = [(x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)]
         for case in cases:
-            if case[0] >= 0 and case[0] < len(grille) and case[1] >= 0 and case[1] < len(grille) and grille[case[1]][case[0]] == grille[y][x]:
+            if case[0] >= 0 and case[0] < len(grille) and case[1] >= 0 and case[1] < len(grille) and grille[case[1]][
+                case[0]] == grille[y][x]:
                 voisins.append(case)
 
     return voisins
+
 
 def detecte_adjacents_type(grille, x, y, type):
     voisins = []
@@ -134,10 +139,12 @@ def detecte_adjacents_type(grille, x, y, type):
     if x >= 0 and x < len(grille) and y >= 0 and y < len(grille):
         cases = [(x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)]
         for case in cases:
-            if case[0] >= 0 and case[0] < len(grille) and case[1] >= 0 and case[1] < len(grille) and grille[case[1]][case[0]] == type:
+            if case[0] >= 0 and case[0] < len(grille) and case[1] >= 0 and case[1] < len(grille) and grille[case[1]][
+                case[0]] == type:
                 voisins.append(case)
 
     return voisins
+
 
 def detecte_coordonnees_combinaison(grille, x, y):
     """
@@ -170,6 +177,7 @@ def detecte_coordonnees_combinaison(grille, x, y):
                 combinaison += detecte_adjacents_type(grille, case[0], case[1], type)
                 nb += 1
     return nb
+
 
 def detecte_toutes_combinaisons(grille):
     """
@@ -288,7 +296,7 @@ def arret_du_jeu(grille):
     for i in range(len(grille)):
         for j in range(len(grille)):
             if fin:
-                fin = not(detecte_diagonale(grille, i, j))
+                fin = not (detecte_diagonale(grille, i, j))
     return fin
 
 
@@ -316,18 +324,20 @@ def detecte_diagonale(grille, x, y):
         for voisin in voisins:
             if (voisin[0] + 2, voisin[1]) in voisins or (voisin[0], voisin[1] + 2) in voisins:
                 detecte = True
-        if not(detecte):
+        if not (detecte):
             for voisin in voisins:
-                if (voisin[0] + 2, voisin[1] - 1) in voisins or (voisin[0] + 2, voisin[1] + 1) in voisins or (voisin[0] - 1, voisin[1] + 2) in voisins or (voisin[0] + 1, voisin[1] + 2) in voisins:
-                  detecte = True
+                if (voisin[0] + 2, voisin[1] - 1) in voisins or (voisin[0] + 2, voisin[1] + 1) in voisins or (
+                        voisin[0] - 1, voisin[1] + 2) in voisins or (voisin[0] + 1, voisin[1] + 2) in voisins:
+                    detecte = True
     return detecte
+
 
 def enleve_combinaisons(grille):
     nb = detecte_toutes_combinaisons(grille)
     tot = nb
 
     while nb != 0:
-        for j in range(len(grille)-1, -1, -1):
+        for j in range(len(grille) - 1, -1, -1):
             for i in range(len(grille)):
                 descente(grille, i, j)
 
@@ -335,10 +345,11 @@ def enleve_combinaisons(grille):
             for j in range(len(grille)):
                 if grille[j][i] == 0:
                     remplissage(grille, i, j)
-        
+
         nb = detecte_toutes_combinaisons(grille)
         tot += nb
     return incrementer_score(tot)
+
 
 # TODO : Prendre en compte la liste des combinaisons au lieu du nombre de pions détruits
 def incrementer_score(nb_pion_detruit):
@@ -391,6 +402,7 @@ def affichage_terminal(grille):
     for i in grille:
         print(*i, end="\n")
 
+
 """if "__main__" == __name__:
     score = int()
     grille = creer_grille(int(input("taille de la grille : ")))
@@ -417,7 +429,9 @@ if "__main__" == __name__:
     pos = (-1, -1)
 
     screen, clock, font, title_screen = interface.init()
+
     interface.music()
+
     run = interface.start(screen)
 
     while not arret_du_jeu(grille) and run:
@@ -425,22 +439,22 @@ if "__main__" == __name__:
         for event in pygame.event.get():
             if event.type == pygame.QUIT or event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE:
                 run = False
-        
+
             elif event.type == pygame.MOUSEBUTTONDOWN:
-                if event.button == 1:    
+                if event.button == 1:
                     pos = mouse_x, mouse_y = event.pos
-                    dimensions = screen.get_rect() 
+                    dimensions = screen.get_rect()
                     m = min(dimensions.width, dimensions.height)
                     min_x, min_y = (dimensions.width - m) / 2, (dimensions.height - m) / 2
                     if mouse_x >= min_x and mouse_x <= min_x + m and mouse_y >= min_y and mouse_y <= min_y + m:
-                        w = m / len(grille) 
+                        w = m / len(grille)
                         ori_x, ori_y = (mouse_x - min_x) // w, (mouse_y - min_y) // w
                         dragging = True
 
             elif event.type == pygame.MOUSEBUTTONUP:
                 if event.button == 1:
                     mouse_x, mouse_y = event.pos
-                    dimensions = screen.get_rect() 
+                    dimensions = screen.get_rect()
                     m = min(dimensions.width, dimensions.height)
                     min_x, min_y = (dimensions.width - m) / 2, (dimensions.height - m) / 2
                     w = m / len(grille)

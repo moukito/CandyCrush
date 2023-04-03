@@ -13,11 +13,13 @@ animation : tuple -> (type, etape, duree)
     etape : int représentant l'étape actuelle
     duree : int représentant le nombre d'étape au total
 """
+
+
 def init():
     clock = pygame.time.Clock()
     pygame.init()
 
-    #screen = pygame.display.set_mode((0, 0), pygame.FULLSCREEN)
+    # screen = pygame.display.set_mode((0, 0), pygame.FULLSCREEN)
     screen = pygame.display.set_mode((0, 0), 0)
     pygame.display.set_caption("Candy Crush")
     icon = pygame.image.load("assets/icon.png").convert_alpha()
@@ -45,9 +47,11 @@ def init():
 
     return screen, clock, font, title_screen
 
+
 def music():
     pygame.mixer.music.load("sounds/music.mp3")
     pygame.mixer.music.play(-1)
+
 
 def start(screen):
     while True:
@@ -64,8 +68,9 @@ def start(screen):
             pygame.display.get_window_size()
         )
 
-        screen.blit(start_screen, (0,0))
+        screen.blit(start_screen, (0, 0))
         pygame.display.update()
+
 
 def affichage(screen, clock, font, canvas, grille, dimensions, dragged_point, ori_x, ori_y):
     l = len(grille)
@@ -75,9 +80,11 @@ def affichage(screen, clock, font, canvas, grille, dimensions, dragged_point, or
     for i in range(l):
         for j in range(l):
             if i == ori_y and j == ori_x:
-                canvas.blit(pygame.transform.scale(imgs[grille[i][j] - 1], (w, w)), pygame.Rect(dragged_point[0] - w / 2, dragged_point[1] - w / 2, w, w))
+                canvas.blit(pygame.transform.scale(imgs[grille[i][j] - 1], (w, w)),
+                            pygame.Rect(dragged_point[0] - w / 2, dragged_point[1] - w / 2, w, w))
             else:
-                canvas.blit(pygame.transform.scale(imgs[grille[i][j] - 1], (w, w)), pygame.Rect(x + w * j, y + w * i, w, w))
+                canvas.blit(pygame.transform.scale(imgs[grille[i][j] - 1], (w, w)),
+                            pygame.Rect(x + w * j, y + w * i, w, w))
 
     screen.blit(canvas, (0, 0))
 
@@ -85,6 +92,7 @@ def affichage(screen, clock, font, canvas, grille, dimensions, dragged_point, or
     screen.blit(text, (0, 0))
 
     pygame.display.update()
+
 
 def stop():
     pygame.mixer.music.stop()
