@@ -20,9 +20,38 @@ animation : tuple -> (type, etape, duree, duree_s, debut, x, y)
     duree_s : int représentant la durée totale de l'animation
 """
 
+
 def init():
+    clock = pygame.time.Clock()
+    pygame.init()
+    pygame.font.init()
+
+    font = pygame.font.SysFont("sans.ttf", 30)
+
+    # screen = pygame.display.set_mode((0, 0), pygame.FULLSCREEN)
+    screen = pygame.display.set_mode((0, 0), 0)
+    pygame.display.set_caption("Candy Crush")
+    icon = pygame.image.load("assets/icon.png").convert_alpha()
+    pygame.display.set_icon(icon)
+    pygame.mouse.set_visible(True)
+
+    pygame.draw.rect(
+        screen,
+        (200, 200, 200),
+        (0, 0, screen.get_width(), screen.get_height()), width=0)
+
+    dimension = pygame.display.get_window_size()
+
+    title_screen = pygame.image.load("assets/titleScreen2.jpg").convert_alpha()
+    title_screen = pygame.transform.scale(
+        title_screen,
+        dimension
+    )
+
     for i in range(6):
         imgs.append(pygame.image.load("assets/" + str(i + 1) + ".png").convert_alpha())
+
+    return screen, clock, font, title_screen
 
 def disparition(x, y, t, step):
     global anim
@@ -66,6 +95,33 @@ def descente(xa, ya, xb, yb, step):
 def affichage(canvas, grille, dimensions, dragged_point, ori_x, ori_y):
     global anim
 
+
+
+def music():
+    pygame.mixer.music.load("sounds/music.mp3")
+    pygame.mixer.music.play(-1)
+
+
+def start(screen):
+    while True:
+        for event in pygame.event.get():
+            if event.type == pygame.QUIT or event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE:
+                return False
+
+            elif event.type == pygame.MOUSEBUTTONUP or event.type == pygame.KEYUP:
+                return True
+
+        start_screen = pygame.image.load("assets/titleScreen.jpg").convert_alpha()
+        start_screen = pygame.transform.scale(
+            start_screen,
+            pygame.display.get_window_size()
+        )
+
+        screen.blit(start_screen, (0, 0))
+        pygame.display.update()
+
+
+def affichage(screen, clock, font, canvas, grille, dimensions, dragged_point, ori_x, ori_y):
     l = len(grille)
     m = min(dimensions.width, dimensions.height)
     x, y = (dimensions.width - m) / 2, (dimensions.height - m) / 2
@@ -112,5 +168,17 @@ def affichage(canvas, grille, dimensions, dragged_point, ori_x, ori_y):
             elif i == ori_y and j == ori_x:
                 canvas.blit(pygame.transform.scale(imgs[grille[i][j] - 1], (w, w)), pygame.Rect(dragged_point[0] - w / 2, dragged_point[1] - w / 2, w, w))
             else:
-                canvas.blit(pygame.transform.scale(imgs[grille[i][j] - 1], (w, w)), pygame.Rect(x + w * j, y + w * i, w, w))
+                canvas.blit(pygame.transform.scale(imgs[grille[i][j] - 1], (w, w)),
+                            pygame.Rect(x + w * j, y + w * i, w, w))
+
+    screen.blit(canvas, (0, 0))
+
+    text = font.render(str(clock.get_fps()), True, (255, 255, 255))
+    screen.blit(text, (0, 0))
+
     pygame.display.update()
+
+
+def stop():
+    pygame.mixer.music.stop()
+    pygame.mixer.music.unload()
