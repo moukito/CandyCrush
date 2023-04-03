@@ -322,15 +322,6 @@ def detecte_diagonale(grille, x, y):
 def enleve_combinaisons(grille):
     nb = detecte_toutes_combinaisons(grille)
     tot = nb
-    
-    for j in range(len(grille)-1, -1, -1):
-        for i in range(len(grille)):
-            descente(grille, i, j)
-
-    for i in range(len(grille)):
-        for j in range(len(grille)):
-            if grille[j][i] == 0:
-                remplissage(grille, i, j)
 
     while nb != 0:
         for j in range(len(grille)-1, -1, -1):
@@ -418,40 +409,12 @@ if "__main__" == __name__:
     score = int()
     grille = creer_grille(5)
 
-    clock = pygame.time.Clock()
-
-    pygame.init()
-
-    #screen = pygame.display.set_mode((0, 0), pygame.FULLSCREEN)
-    screen = pygame.display.set_mode((0, 0), 0)
-    pygame.display.set_caption("Victime-Brocoli")
-    icon = pygame.image.load("assets/icon.png").convert_alpha()
-    pygame.display.set_icon(icon)
-    pygame.mouse.set_visible(True)
-
-    pygame.draw.rect(
-        screen,
-        (200, 200, 200),
-        (0, 0, screen.get_width(), screen.get_height()), width=0)
-
-    dimension = pygame.display.get_window_size()
-
-    title_screen = pygame.image.load("assets/titleScreen2.jpg").convert_alpha()
-    title_screen = pygame.transform.scale(
-        title_screen,
-        dimension
-    )
-
-    rectangle = pygame.Rect(0, 0, dimension[0], dimension[1])
-
     run = True
-    draging = False 
+    dragging = False
     ori_x, ori_y = -1, -1
     pos = (-1, -1)
 
-    interface.init()
-    pygame.font.init()
-    font = pygame.font.SysFont("sans.ttf", 30)
+    screen, clock, font, title_screen = interface.init()
 
     while not arret_du_jeu(grille) and run:
         clock.tick(0)
@@ -468,7 +431,7 @@ if "__main__" == __name__:
                     if mouse_x >= min_x and mouse_x <= min_x + m and mouse_y >= min_y and mouse_y <= min_y + m:
                         w = m / len(grille) 
                         ori_x, ori_y = (mouse_x - min_x) // w, (mouse_y - min_y) // w
-                        draging = True
+                        dragging = True
 
             elif event.type == pygame.MOUSEBUTTONUP:
                 if event.button == 1:
@@ -482,22 +445,15 @@ if "__main__" == __name__:
                         echange(grille, int(ori_x), int(ori_y), int(new_x), int(new_y))
                         score += enleve_combinaisons(grille)
 
-                    draging = False
+                    dragging = False
                     ori_x, ori_y = -1, -1
                     pos = (-1, -1)
 
             elif event.type == pygame.MOUSEMOTION:
-                if draging:
+                if dragging:
                     pos = event.pos
 
         if run:
-            canvas = title_screen.copy()
-            interface.affichage(canvas, grille, screen.get_rect(), pos, ori_x, ori_y)
-            screen.blit(canvas, (0, 0))
-
-            text = font.render(str(clock.get_fps()), True, (255, 255, 255))
-            screen.blit(text, (0, 0))
-            
-            pygame.display.update()
+            interface.affichage(screen, clock, font, title_screen.copy(), grille, screen.get_rect(), pos, ori_x, ori_y)
     
     print(f"\nLa partie est terminée, vous avez {score} points !")
