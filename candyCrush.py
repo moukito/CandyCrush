@@ -10,7 +10,7 @@ import random
 import pygame
 import interface
 
-MAX_COULEURS = 4
+MAX_COULEURS = 6
 
 
 def affichage_grille(grille, nb_type_bonbons):
@@ -136,7 +136,7 @@ def detecte_adjacents_type(grille, x, y, type):
 
     return voisins
 
-def detecte_coordonnees_combinaison(grille, x, y):
+def detecte_coordonnees_combinaison(grille, x, y, step):
     """
     Renvoie une liste contenant les coordonnées de tous les bonbons
     appartenant à la combinaison du bonbon (x, y).
@@ -155,20 +155,23 @@ def detecte_coordonnees_combinaison(grille, x, y):
     """
     nb = 0
     combinaison = []
+    t = []
     voisins = detecte_adjacents(grille, x, y)
     if (x - 1, y) in voisins and (x + 1, y) in voisins or (x, y - 1) in voisins and (x, y + 1) in voisins:
         combinaison += voisins
         nb += len(combinaison) + 1
+        t += voisins
         while len(combinaison) != 0:
             case = combinaison.pop()
             if grille[case[0]][case[1]] != 0:
                 type = grille[case[0]][case[1]]
-                effacer_pion(grille, case[0], case[1])
+                effacer_pion(grille, case[0], case[1], step)
+                t.append((case[0], case[1]))
                 combinaison += detecte_adjacents_type(grille, case[0], case[1], type)
                 nb += 1
     return nb
 
-def detecte_toutes_combinaisons(grille):
+def detecte_toutes_combinaisons(grille, step):
     """
     Detecte l'ensemble des combinaisons présentes sur la grille
 
@@ -186,7 +189,7 @@ def detecte_toutes_combinaisons(grille):
     for x in range(len(grille)):
         for y in range(len(grille)):
             if grille[y][x] != 0:
-                tot += detecte_coordonnees_combinaison(grille, x, y)
+                tot += detecte_coordonnees_combinaison(grille, x, y, step)
     return tot
 
 
@@ -202,7 +205,7 @@ def test_detecte_coordonnes_combinaison():
     return
 
 
-def remplissage(grille, x, y):
+def remplissage(grille, x, y, step):
     """
     Permet de remplir les cases vides avec de nouveau pions avec les coordonnées (x,y) de la case vide.
 
@@ -220,9 +223,10 @@ def remplissage(grille, x, y):
     None.
     """
     grille[y][x] = random.randint(1, MAX_COULEURS)
+    interface.apparition(x, y, step)
 
 
-def descente(grille, x, y):
+def descente(grille, x, y, step):
     """
     Permet de faire descendre un pion au plus bas possible en fonction de ses coordonnées (x,y).
 
@@ -243,10 +247,11 @@ def descente(grille, x, y):
     for i in range(y, len(grille)):
         if grille[i][x] == 0:
             ybas = i
-    grille[ybas][x], grille[y][x] = grille[y][x], 0
+    if ybas != y:
+        grille[ybas][x], grille[y][x] = grille[y][x], 0
+    interface.descente(x, y, x, ybas, step)
 
-
-def effacer_pion(grille, x, y):
+def effacer_pion(grille, x, y, step):
     """
     Permet d'effacer un pion de coordonnée (x,y).
 
@@ -263,6 +268,7 @@ def effacer_pion(grille, x, y):
     -------
     None.
     """
+    interface.disparition(x, y, grille[y][x], step)
     grille[y][x] = 0
 
 
@@ -320,29 +326,33 @@ def detecte_diagonale(grille, x, y):
     return detecte
 
 def enleve_combinaisons(grille):
-    nb = detecte_toutes_combinaisons(grille)
+    step = 0
+    nb = detecte_toutes_combinaisons(grille, step)
     tot = nb
     
     for j in range(len(grille)-1, -1, -1):
         for i in range(len(grille)):
-            descente(grille, i, j)
+            #pass
+            descente(grille, i, j, step)
 
     for i in range(len(grille)):
         for j in range(len(grille)):
             if grille[j][i] == 0:
-                remplissage(grille, i, j)
+                remplissage(grille, i, j, step)
 
     while nb != 0:
+        step += 1
         for j in range(len(grille)-1, -1, -1):
             for i in range(len(grille)):
-                descente(grille, i, j)
+                #pass
+                descente(grille, i, j, step)
 
         for i in range(len(grille)):
             for j in range(len(grille)):
                 if grille[j][i] == 0:
-                    remplissage(grille, i, j)
+                    remplissage(grille, i, j, step)
         
-        nb = detecte_toutes_combinaisons(grille)
+        nb = detecte_toutes_combinaisons(grille, step)
         tot += nb
     return incrementer_score(tot)
 
@@ -416,15 +426,15 @@ def affichage_terminal(grille):
 
 if "__main__" == __name__:
     score = int()
-    grille = creer_grille(5)
-
-    clock = pygame.time.Clock()
+    grille = creer_grille(10)
 
     pygame.init()
+    clock = pygame.time.Clock()
+
 
     #screen = pygame.display.set_mode((0, 0), pygame.FULLSCREEN)
     screen = pygame.display.set_mode((0, 0), 0)
-    pygame.display.set_caption("Victime-Brocoli")
+    pygame.display.set_caption("Candy Crush")
     icon = pygame.image.load("assets/icon.png").convert_alpha()
     pygame.display.set_icon(icon)
     pygame.mouse.set_visible(True)
@@ -453,6 +463,7 @@ if "__main__" == __name__:
     pygame.font.init()
     font = pygame.font.SysFont("sans.ttf", 30)
 
+    print("reset")
     while not arret_du_jeu(grille) and run:
         clock.tick(0)
         for event in pygame.event.get():
@@ -497,7 +508,7 @@ if "__main__" == __name__:
 
             text = font.render(str(clock.get_fps()), True, (255, 255, 255))
             screen.blit(text, (0, 0))
+            score_txt = font.render(f"Score : {score}", True, (255, 255, 255))
+            screen.blit(score_txt, (10, 100))
             
             pygame.display.update()
-    
-    print(f"\nLa partie est terminée, vous avez {score} points !")
