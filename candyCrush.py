@@ -417,7 +417,7 @@ if "__main__" == __name__:
     pos = (-1, -1)
 
     screen, clock, font, title_screen = interface.init()
-
+    interface.music()
     run = interface.start(screen)
 
     while not arret_du_jeu(grille) and run:
@@ -459,5 +459,6 @@ if "__main__" == __name__:
 
         if run:
             interface.affichage(screen, clock, font, title_screen.copy(), grille, screen.get_rect(), pos, ori_x, ori_y)
-    
+
+    interface.stop()
     print(f"\nLa partie est terminée, vous avez {score} points !")

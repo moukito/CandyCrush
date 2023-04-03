@@ -45,6 +45,10 @@ def init():
 
     return screen, clock, font, title_screen
 
+def music():
+    pygame.mixer.music.load("sounds/music.mp3")
+    pygame.mixer.music.play(-1)
+
 def start(screen):
     while True:
         for event in pygame.event.get():
@@ -81,3 +85,7 @@ def affichage(screen, clock, font, canvas, grille, dimensions, dragged_point, or
     screen.blit(text, (0, 0))
 
     pygame.display.update()
+
+def stop():
+    pygame.mixer.music.stop()
+    pygame.mixer.music.unload()
