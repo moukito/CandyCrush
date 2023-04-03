@@ -3,12 +3,15 @@
 
 # groupe 4
 
+# TODO : formatage + suppression de variable inutiles
 # TODO : commenter et (re)faire les docstrings 
 
 import matplotlib.pyplot as plt
 import random
-import pygame
+
+# import interface graphique
 import interface
+import pygame
 
 MAX_COULEURS = 4
 
@@ -409,17 +412,18 @@ if "__main__" == __name__:
     score = int()
     grille = creer_grille(5)
 
-    run = True
     dragging = False
     ori_x, ori_y = -1, -1
     pos = (-1, -1)
 
     screen, clock, font, title_screen = interface.init()
 
+    run = interface.start(screen)
+
     while not arret_du_jeu(grille) and run:
         clock.tick(0)
         for event in pygame.event.get():
-            if event.type == pygame.QUIT:
+            if event.type == pygame.QUIT or event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE:
                 run = False
         
             elif event.type == pygame.MOUSEBUTTONDOWN:

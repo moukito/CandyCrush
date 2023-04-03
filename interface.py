@@ -45,6 +45,24 @@ def init():
 
     return screen, clock, font, title_screen
 
+def start(screen):
+    while True:
+        for event in pygame.event.get():
+            if event.type == pygame.QUIT or event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE:
+                return False
+
+            elif event.type == pygame.MOUSEBUTTONUP or event.type == pygame.KEYUP:
+                return True
+
+        start_screen = pygame.image.load("assets/titleScreen.jpg").convert_alpha()
+        start_screen = pygame.transform.scale(
+            start_screen,
+            pygame.display.get_window_size()
+        )
+
+        screen.blit(start_screen, (0,0))
+        pygame.display.update()
+
 def affichage(screen, clock, font, canvas, grille, dimensions, dragged_point, ori_x, ori_y):
     l = len(grille)
     m = min(dimensions.width, dimensions.height)
