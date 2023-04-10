@@ -30,8 +30,7 @@ def init():
 
     font = pygame.font.SysFont("sans.ttf", 30)
 
-    # screen = pygame.display.set_mode((0, 0), pygame.FULLSCREEN)
-    screen = pygame.display.set_mode((0, 0), 0)
+    screen = pygame.display.set_mode((0, 0), pygame.FULLSCREEN)
     pygame.display.set_caption("Candy Crush")
     icon = pygame.image.load("assets/icon.png").convert_alpha()
     pygame.display.set_icon(icon)
