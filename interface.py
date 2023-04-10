@@ -2,7 +2,7 @@ import pygame
 import time
 from pygame.locals import *
 
-do_anim = False # Pas mal de bugs encore, à activer à ses risques et périls
+do_anim = False  # Pas mal de bugs encore, à activer à ses risques et périls
 imgs = []
 animations = []
 anim = False
@@ -50,9 +50,11 @@ def init():
     )
 
     for i in range(6):
-        imgs.append(pygame.image.load("assets/" + str(i + 1) + ".png").convert_alpha())
+        imgs.append(pygame.image.load(
+            "assets/" + str(i + 1) + ".png").convert_alpha())
 
     return screen, clock, font, title_screen
+
 
 def disparition(x, y, t, step):
     global anim
@@ -65,9 +67,11 @@ def disparition(x, y, t, step):
             coord_anim.append([])
             type_anim.append([])
 
-        animations[step].append([0, 0, 50, duree_anim, time.time(), x, y, t, False])
+        animations[step].append(
+            [0, 0, 50, duree_anim, time.time(), x, y, t, False])
         coord_anim[step].append((x, y))
         type_anim[step].append(0)
+
 
 def apparition(x, y, t, step):
     global anim
@@ -80,13 +84,14 @@ def apparition(x, y, t, step):
             coord_anim.append([])
             type_anim.append([])
 
-        animations[step].append([1, 0, 50, duree_anim, time.time(), x, y, t, False])
+        animations[step].append(
+            [1, 0, 50, duree_anim, time.time(), x, y, t, False])
         coord_anim[step].append((x, y))
         type_anim[step].append(1)
 
+
 def descente(xa, ya, xb, yb, t, step):
     global anim
-
 
     if do_anim:
         anim = True
@@ -96,13 +101,15 @@ def descente(xa, ya, xb, yb, t, step):
             coord_anim.append([])
             type_anim.append([])
 
-        animations[step].append([2, 0, 100, duree_anim, time.time(), xa, ya, t, False, yb])
+        animations[step].append(
+            [2, 0, 100, duree_anim, time.time(), xa, ya, t, False, yb])
         coord_anim[step].append((xa, ya))
         type_anim[step].append(2)
 
+
 def music():
     pygame.mixer.music.load("sounds/music.mp3")
-    #pygame.mixer.music.play(-1)
+    # pygame.mixer.music.play(-1)
 
 
 def start(screen):
@@ -118,7 +125,8 @@ def start(screen):
             elif event.type == pygame.MOUSEBUTTONUP or event.type == pygame.KEYUP:
                 run = False
 
-        start_screen = pygame.image.load("assets/titleScreen.jpg").convert_alpha()
+        start_screen = pygame.image.load(
+            "assets/titleScreen.jpg").convert_alpha()
         start_screen = pygame.transform.scale(
             start_screen,
             pygame.display.get_window_size()
@@ -148,7 +156,8 @@ def afficher_score(screen, score):
                 run = False
 
         screen.blit(start_screen, (0, 0))
-        screen.blit(score_txt, ((pygame.display.get_window_size()[0] - score_txt.get_size()[0]) / 2, (pygame.display.get_window_size()[1] - score_txt.get_size()[1]) / 2))
+        screen.blit(score_txt, ((pygame.display.get_window_size()[0] - score_txt.get_size()[
+                    0]) / 2, (pygame.display.get_window_size()[1] - score_txt.get_size()[1]) / 2))
 
         pygame.display.update()
 
@@ -163,6 +172,7 @@ def reset():
     animations.clear()
     type_anim.clear()
     coord_anim.clear()
+
 
 def affichage(screen, score, clock, font, canvas, grille, dimensions, dragged_point, ori_x, ori_y):
     global anim
@@ -179,9 +189,10 @@ def affichage(screen, score, clock, font, canvas, grille, dimensions, dragged_po
                     animation = animations[0][k]
                     if animation[5] == j and animation[6] == i:
                         done = True
-                        
+
                         if animation[0] == 0:
-                            canvas.blit(pygame.transform.scale(imgs[animation[7] - 1], (w - animation[1]/animation[2] * w, w - animation[1]/animation[2] * w)), pygame.Rect(x + w * j + animation[1]/animation[2] * w / 2, y + w * i + animation[1]/animation[2] * w / 2, w - animation[1]/animation[2] * w / 2, w - animation[1]/animation[2] * w / 2))
+                            canvas.blit(pygame.transform.scale(imgs[animation[7] - 1], (w - animation[1]/animation[2] * w, w - animation[1]/animation[2] * w)), pygame.Rect(
+                                x + w * j + animation[1]/animation[2] * w / 2, y + w * i + animation[1]/animation[2] * w / 2, w - animation[1]/animation[2] * w / 2, w - animation[1]/animation[2] * w / 2))
                             pass
                         elif animation[0] == 2:
                             if 0 in type_anim[0]:
@@ -190,7 +201,8 @@ def affichage(screen, score, clock, font, canvas, grille, dimensions, dragged_po
                                 type_anim[0].append(type_anim[0].pop(0))
                                 done = False
                             else:
-                                canvas.blit(pygame.transform.scale(imgs[animation[7] - 1], (w, w)), pygame.Rect(x + w * j, y + w * (animation[6] + (animation[9] - animation[6]) * animation[1] / animation[2]), w, w))
+                                canvas.blit(pygame.transform.scale(imgs[animation[7] - 1], (w, w)), pygame.Rect(x + w * j, y + w * (
+                                    animation[6] + (animation[9] - animation[6]) * animation[1] / animation[2]), w, w))
                                 if animation[8] == False:
                                     animation[8] = True
                                     animation[4] = time.time()
@@ -201,13 +213,15 @@ def affichage(screen, score, clock, font, canvas, grille, dimensions, dragged_po
                                 type_anim[0].append(type_anim[0].pop(0))
                                 done = False
                             else:
-                                canvas.blit(pygame.transform.scale(imgs[animation[7] - 1], (animation[1]/animation[2] * w, animation[1]/animation[2] * w)), pygame.Rect(x + w * j + w / 2 - animation[1]/animation[2] * w / 2, y + i * w + w / 2 - animation[1]/animation[2] * w / 2, animation[1]/animation[2] * w, animation[1]/animation[2] * w))
+                                canvas.blit(pygame.transform.scale(imgs[animation[7] - 1], (animation[1]/animation[2] * w, animation[1]/animation[2] * w)), pygame.Rect(
+                                    x + w * j + w / 2 - animation[1]/animation[2] * w / 2, y + i * w + w / 2 - animation[1]/animation[2] * w / 2, animation[1]/animation[2] * w, animation[1]/animation[2] * w))
                                 if animation[8] == False:
                                     animation[8] = True
                                     animation[4] = time.time()
 
                         if done:
-                            animation[1] = round((time.time() - animation[4]) * animation[2] / animation[3])
+                            animation[1] = round(
+                                (time.time() - animation[4]) * animation[2] / animation[3])
                             if animation[1] >= animation[2]:
                                 animations[0].pop(k)
                                 coord_anim[0].pop(k)
@@ -221,7 +235,8 @@ def affichage(screen, score, clock, font, canvas, grille, dimensions, dragged_po
                             break
                     k += 1
             elif i == ori_y and j == ori_x:
-                canvas.blit(pygame.transform.scale(imgs[grille[i][j] - 1], (w, w)), pygame.Rect(dragged_point[0] - w / 2, dragged_point[1] - w / 2, w, w))
+                canvas.blit(pygame.transform.scale(imgs[grille[i][j] - 1], (w, w)), pygame.Rect(
+                    dragged_point[0] - w / 2, dragged_point[1] - w / 2, w, w))
             elif grille[i][j] != 0:
                 canvas.blit(pygame.transform.scale(imgs[grille[i][j] - 1], (w, w)),
                             pygame.Rect(x + w * j, y + w * i, w, w))
