@@ -242,8 +242,8 @@ def affichage(screen, score, clock, font, canvas, grille, dimensions, dragged_po
                             pygame.Rect(x + w * j, y + w * i, w, w))
     screen.blit(canvas, (0, 0))
 
-    #text = font.render(str(clock.get_fps()), True, (255, 255, 255))
-    #screen.blit(text, (0, 0))
+    # text = font.render(str(clock.get_fps()), True, (255, 255, 255))
+    # screen.blit(text, (0, 0))
     score_txt = font.render(f"Score : {score}", True, (255, 255, 255))
     screen.blit(score_txt, (20, 20))
 

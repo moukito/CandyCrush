@@ -21,7 +21,7 @@ def test_detecte_coordonnees_combinaison():
 
     print("\nTests : ")
 
-    # Test 1 : Cas simple horizontal : 3 bonbons alignés horizontalement 
+    # Test 1 : Cas simple horizontal : 3 bonbons alignés horizontalement
     grille = [
         [1, 1, 1],
         [5, 2, 3],
@@ -67,8 +67,8 @@ def test_detecte_coordonnees_combinaison():
     print("Test 4 :", detecte_coordonnees_combinaison(
         grille, x, y, 0) == [(2, 0), (0, 0), (1, 0), (3, 0)])
 
-    # Test 5 : Cas complexe 1 : il y a une chaine qui fait le tour de la grille, 
-    #   chaque bonbon n'a au plus que 2 bonbons adjacents 
+    # Test 5 : Cas complexe 1 : il y a une chaine qui fait le tour de la grille,
+    #   chaque bonbon n'a au plus que 2 bonbons adjacents
     grille = [
         [1, 1, 1, 3],
         [1, 2, 1, 1],
@@ -80,7 +80,7 @@ def test_detecte_coordonnees_combinaison():
     print("Test 5 :", detecte_coordonnees_combinaison(grille, x, y, 0) == [
           (2, 0), (0, 0), (1, 0), (0, 1), (0, 2), (0, 3), (1, 3), (2, 3), (3, 3), (2, 1), (3, 1)])
 
-    # Test 6 : Cas complexe 2 : il y a une chaine en forme d'escalier avec des 
+    # Test 6 : Cas complexe 2 : il y a une chaine en forme d'escalier avec des
     #   bonbons ayant plus de 2 bonbons adjacents
     grille = [
         [1, 5, 3, 1],
@@ -633,7 +633,7 @@ if "__main__" == __name__:
     run = interface.start(screen)
 
     interface.reset()
-    ### FIN PYGAME INIT
+    # FIN PYGAME INIT
 
     test_detecte_coordonnees_combinaison()
 
