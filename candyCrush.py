@@ -21,7 +21,7 @@ def test_detecte_coordonnees_combinaison():
 
     print("\nTests : ")
 
-    # Test 1 : Cas simple horizontal
+    # Test 1 : Cas simple horizontal : 3 bonbons alignés horizontalement 
     grille = [
         [1, 1, 1],
         [5, 2, 3],
@@ -32,7 +32,7 @@ def test_detecte_coordonnees_combinaison():
     print("Test 1 :", detecte_coordonnees_combinaison(
         grille, x, y, 0) == [(2, 0), (0, 0), (1, 0)])
 
-    # Test 2 : Cas simple vertical
+    # Test 2 : Cas simple vertical : 3 bonbons alignés verticalement
     grille = [
         [5, 1, 2],
         [5, 1, 3],
@@ -43,7 +43,7 @@ def test_detecte_coordonnees_combinaison():
     print("Test 2 :", detecte_coordonnees_combinaison(
         grille, x, y, 0) == [(1, 2), (1, 0), (1, 1)])
 
-    # Test 3 : Cas vertical, 4 alignés
+    # Test 3 : Cas vertical : 4 bonbons alignés verticalement
     grille = [
         [5, 1, 2, 5],
         [5, 1, 3, 1],
@@ -55,7 +55,7 @@ def test_detecte_coordonnees_combinaison():
     print("Test 3 :", detecte_coordonnees_combinaison(
         grille, x, y, 0) == [(1, 2), (1, 0), (1, 1), (1, 3)])
 
-    # Test 4 : Cas horizontal, 4 alignés
+    # Test 4 : Cas horizontal : 4 bonbons alignés horizontalement
     grille = [
         [1, 1, 1, 1],
         [5, 2, 3, 6],
@@ -67,7 +67,8 @@ def test_detecte_coordonnees_combinaison():
     print("Test 4 :", detecte_coordonnees_combinaison(
         grille, x, y, 0) == [(2, 0), (0, 0), (1, 0), (3, 0)])
 
-    # Test 5 : Cas complexe 1
+    # Test 5 : Cas complexe 1 : il y a une chaine qui fait le tour de la grille, 
+    #   chaque bonbon n'a au plus que 2 bonbons adjacents 
     grille = [
         [1, 1, 1, 3],
         [1, 2, 1, 1],
@@ -79,7 +80,8 @@ def test_detecte_coordonnees_combinaison():
     print("Test 5 :", detecte_coordonnees_combinaison(grille, x, y, 0) == [
           (2, 0), (0, 0), (1, 0), (0, 1), (0, 2), (0, 3), (1, 3), (2, 3), (3, 3), (2, 1), (3, 1)])
 
-    # Test 6 : Cas complexe 2
+    # Test 6 : Cas complexe 2 : il y a une chaine en forme d'escalier avec des 
+    #   bonbons ayant plus de 2 bonbons adjacents
     grille = [
         [1, 5, 3, 1],
         [5, 2, 1, 1],
@@ -91,7 +93,7 @@ def test_detecte_coordonnees_combinaison():
     print("Test 6 :", detecte_coordonnees_combinaison(grille, x, y, 0) == [
           (2, 3), (0, 3), (1, 2), (1, 3), (2, 2), (2, 3), (2, 1), (3, 1), (3, 0)])
 
-    # Test 6 : Cas rien
+    # Test 7 : Cas où il n'y a rien : le bonbon visé n'est pas dans une combinaison
     grille = [
         [1, 5, 3, 1],
         [5, 2, 1, 1],
@@ -101,6 +103,17 @@ def test_detecte_coordonnees_combinaison():
     x = 1
     y = 0
     print("Test 7 :", detecte_coordonnees_combinaison(grille, x, y, 0) == [])
+
+    # Test 8 : Cas où il n'y a rien : il n'y a pas du tout de combinaison
+    grille = [
+        [1, 5, 3, 1],
+        [5, 2, 1, 4],
+        [2, 1, 2, 5],
+        [1, 5, 1, 5],
+    ]
+    x = 1
+    y = 0
+    print("Test 8 :", detecte_coordonnees_combinaison(grille, x, y, 0) == [])
 
 
 def affichage_grille(grille, nb_type_bonbons):
@@ -583,7 +596,7 @@ def affichage_terminal(grille):
 
 
 if "__main__" == __name__:
-    # PYGAME INIT
+    # PYGAME INIT NE PAS EVALUER
     pygame.init()
     clock = pygame.time.Clock()
 
@@ -620,7 +633,7 @@ if "__main__" == __name__:
     run = interface.start(screen)
 
     interface.reset()
-    # FIN PYGAME INIT
+    ### FIN PYGAME INIT
 
     test_detecte_coordonnees_combinaison()
 
