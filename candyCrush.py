@@ -3,17 +3,13 @@
 
 # groupe 4
 
-# TODO : formatage + suppression de variable inutiles
-# TODO : commenter et (re)faire les docstrings 
-
-import matplotlib.pyplot as plt
-import random
-
-# import interface graphique
+# imports pour l'interface graphique
 import interface
 import pygame
+import matplotlib.pyplot as plt
 
-MAX_COULEURS = 6
+# autres imports
+import random
 
 
 def affichage_grille(grille, nb_type_bonbons):
@@ -40,7 +36,7 @@ def affichage_grille(grille, nb_type_bonbons):
 
 def creer_random(taille):
     """
-    Permet de creer notre toute première liste 2D
+    Permet de creer notre toute première liste 2D avec des nombres aléatoires
 
     Parameters
     ----------
@@ -49,8 +45,10 @@ def creer_random(taille):
 
     Returns
     -------
-    affichage : liste
+    liste2D : liste
+        La grille aléatoire 
     """
+
     liste2D = []
     for i in range(taille):
         liste2D.append(list())
@@ -60,6 +58,20 @@ def creer_random(taille):
 
 
 def creer_grille(taille):
+    """
+    Permet de creer une grille sans combinaisons de taille 'taille'
+
+    Parameters
+    ----------
+    taille : int
+        Correspond au nombre de colonnes et de lignes de la liste 2D.
+
+    Returns
+    -------
+    grille : liste
+        La grille sans combinaisons
+    """
+
     grille = creer_random(taille)
     enleve_combinaisons(grille)
     while arret_du_jeu(grille):
@@ -70,7 +82,7 @@ def creer_grille(taille):
 
 def echange(grille, x1, y1, x2, y2):
     """
-    Permet d'échanger deux bonbons dans la grille
+    Permet d'échanger deux bonbons dans la grille si c'est possible
 
     Parameters
     ----------
@@ -80,13 +92,19 @@ def echange(grille, x1, y1, x2, y2):
         Correspond à la coordonnée le long d'une ligne de chaque bonbon
     y1, y2 : int
         Correspond à la coordonnée le long d'une colonne de chaque bonbon
-
-    Returns
-    -------
-    affichage : Grille avec les différentes modifications
-
     """
+
     grille[y1][x1], grille[y2][x2] = grille[y2][x2], grille[y1][x1]
+    
+    echange = False
+    voisins = detecte_adjacents_type(grille, x2, y2, grille[y2][x2])
+    voisins.append((x2, y2))
+    for voisin in voisins:
+        if detecte_combinaison_centree(detecte_adjacents(grille, voisin[0], voisin[1]), voisin[0], voisin[1]):
+            echange = True
+
+    if not echange:
+        grille[y1][x1], grille[y2][x2] = grille[y2][x2], grille[y1][x1]
 
 
 def detecte_voisins(grille, x, y):
@@ -145,6 +163,18 @@ def detecte_adjacents_type(grille, x, y, type):
 
     return voisins
 
+def copy(grille):
+    tmp = []
+    for i in range(len(grille)):
+        tmp.append([])
+        for j in range(len(grille[i])):
+            tmp[i].append(grille[i][j])
+
+    return tmp
+
+def detecte_combinaison_centree(voisins, x, y):
+    return (x - 1, y) in voisins and (x + 1, y) in voisins or (x, y - 1) in voisins and (x, y + 1) in voisins
+
 def detecte_coordonnees_combinaison(grille, x, y, step):
     """
     Renvoie une liste contenant les coordonnées de tous les bonbons
@@ -164,18 +194,16 @@ def detecte_coordonnees_combinaison(grille, x, y, step):
     """
     nb = 0
     combinaison = []
-    t = []
     voisins = detecte_adjacents(grille, x, y)
-    if (x - 1, y) in voisins and (x + 1, y) in voisins or (x, y - 1) in voisins and (x, y + 1) in voisins:
+    if detecte_combinaison_centree(voisins, x, y):
+        effacer_pion(grille, x, y, step)
         combinaison += voisins
         nb += len(combinaison) + 1
-        t += voisins
         while len(combinaison) != 0:
             case = combinaison.pop()
-            if grille[case[0]][case[1]] != 0:
-                type = grille[case[0]][case[1]]
+            if grille[case[1]][case[0]] != 0:
+                type = grille[case[1]][case[0]]
                 effacer_pion(grille, case[0], case[1], step)
-                t.append((case[0], case[1]))
                 combinaison += detecte_adjacents_type(grille, case[0], case[1], type)
                 nb += 1
     return nb
@@ -231,8 +259,8 @@ def remplissage(grille, x, y, step):
     -------
     None.
     """
-    grille[y][x] = random.randint(1, MAX_COULEURS)
-    interface.apparition(x, y, step)
+    grille[y][x] = random.randint(1, 6)
+    interface.apparition(x, y, grille[y][x], step)
 
 
 def descente(grille, x, y, step):
@@ -252,13 +280,14 @@ def descente(grille, x, y, step):
     -------
     None.
     """
+    t = grille[y][x]
     ybas = y
     for i in range(y, len(grille)):
         if grille[i][x] == 0:
             ybas = i
     if ybas != y:
         grille[ybas][x], grille[y][x] = grille[y][x], 0
-    interface.descente(x, y, x, ybas, step)
+    interface.descente(x, y, x, ybas, t, step)
 
 def effacer_pion(grille, x, y, step):
     """
@@ -368,7 +397,6 @@ def enleve_combinaisons(grille):
     return incrementer_score(tot)
 
 
-# TODO : Prendre en compte la liste des combinaisons au lieu du nombre de pions détruits
 def incrementer_score(nb_pion_detruit):
     """
     Permet d'incrémenter le score du montant de points gagné en fonction du combo.
@@ -445,8 +473,7 @@ if "__main__" == __name__:
     clock = pygame.time.Clock()
 
 
-    #screen = pygame.display.set_mode((0, 0), pygame.FULLSCREEN)
-    screen = pygame.display.set_mode((0, 0), 0)
+    screen = pygame.display.set_mode((0, 0), pygame.FULLSCREEN)
     pygame.display.set_caption("Candy Crush")
     icon = pygame.image.load("assets/icon.png").convert_alpha()
     pygame.display.set_icon(icon)
@@ -459,7 +486,7 @@ if "__main__" == __name__:
 
     dimension = pygame.display.get_window_size()
 
-    title_screen = pygame.image.load("assets/titleScreen2.jpg").convert_alpha()
+    title_screen = pygame.image.load("assets/background.jpg").convert_alpha()
     title_screen = pygame.transform.scale(
         title_screen,
         dimension
@@ -468,7 +495,7 @@ if "__main__" == __name__:
     rectangle = pygame.Rect(0, 0, dimension[0], dimension[1])
 
     run = True
-    draging = False 
+    dragging = False 
     ori_x, ori_y = -1, -1
     pos = (-1, -1)
 
@@ -478,7 +505,7 @@ if "__main__" == __name__:
 
     run = interface.start(screen)
 
-    print("reset")
+    interface.reset()
     while not arret_du_jeu(grille) and run:
         clock.tick(0)
         for event in pygame.event.get():
@@ -486,7 +513,7 @@ if "__main__" == __name__:
                 run = False
 
             elif event.type == pygame.MOUSEBUTTONDOWN:
-                if event.button == 1:
+                if event.button == 1 and not interface.anim:
                     pos = mouse_x, mouse_y = event.pos
                     dimensions = screen.get_rect()
                     m = min(dimensions.width, dimensions.height)
@@ -517,13 +544,7 @@ if "__main__" == __name__:
                     pos = event.pos
 
         if run:
-            interface.affichage(screen, clock, font, title_screen.copy(), grille, screen.get_rect(), pos, ori_x, ori_y)
-
-            text = font.render(str(clock.get_fps()), True, (255, 255, 255))
-            screen.blit(text, (0, 0))
-            score_txt = font.render(f"Score : {score}", True, (255, 255, 255))
-            screen.blit(score_txt, (10, 100))
-            
+            interface.affichage(screen, score, clock, font, title_screen.copy(), grille, screen.get_rect(), pos, ori_x, ori_y)
             pygame.display.update()
 
-    interface.stop()
+    interface.afficher_score(screen, score)
