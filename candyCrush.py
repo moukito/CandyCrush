@@ -190,8 +190,15 @@ def echange(grille, x1, y1, x2, y2):
 
     # on vérifie qu'une combinaison est possible
     echange = False
+    # dans un sens
     voisins = detecte_adjacents(grille, x2, y2, grille[y2][x2])
     voisins.append((x2, y2))
+    for voisin in voisins:
+        if detecte_combinaison_centree(detecte_adjacents(grille, voisin[0], voisin[1], grille[voisin[1]][voisin[0]]), voisin[0], voisin[1]):
+            echange = True
+    # et dans l'autre
+    voisins = detecte_adjacents(grille, x1, y1, grille[y1][x1])
+    voisins.append((x1, y1))
     for voisin in voisins:
         if detecte_combinaison_centree(detecte_adjacents(grille, voisin[0], voisin[1], grille[voisin[1]][voisin[0]]), voisin[0], voisin[1]):
             echange = True
