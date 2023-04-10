@@ -12,6 +12,91 @@ import matplotlib.pyplot as plt
 import random
 
 
+def test_detecte_coordonnees_combinaison():
+    """
+    Test la fonction detecte_coordonnees_combinaison(grille, i, j).
+    Pour chaque cas de test, affiche True si le test passe,
+    False sinon
+    """
+
+    print("\nTests : ")
+
+    # Test 1 : Cas simple horizontal
+    grille = [
+        [1, 1, 1],
+        [5, 2, 3],
+        [6, 5, 4],
+    ]
+    x = 1
+    y = 0
+    print("Test 1 :", detecte_coordonnees_combinaison(grille, x, y, 0) == [(2, 0), (0, 0), (1, 0)])
+
+    # Test 2 : Cas simple vertical
+    grille = [
+        [5, 1, 2],
+        [5, 1, 3],
+        [6, 1, 4],
+    ]
+    x = 1
+    y = 1
+    print("Test 2 :", detecte_coordonnees_combinaison(grille, x, y, 0) ==  [(1, 2), (1, 0), (1, 1)])
+
+    # Test 3 : Cas vertical, 4 alignés
+    grille = [
+        [5, 1, 2, 5],
+        [5, 1, 3, 1],
+        [6, 1, 4, 3],
+        [6, 1, 4, 2],
+    ]
+    x = 1
+    y = 1
+    print("Test 3 :", detecte_coordonnees_combinaison(grille, x, y, 0) ==  [(1, 2), (1, 0), (1, 1), (1, 3)])
+
+    # Test 4 : Cas horizontal, 4 alignés
+    grille = [
+        [1, 1, 1, 1],
+        [5, 2, 3, 6],
+        [6, 5, 4, 5],
+        [6, 5, 4, 5],
+    ]
+    x = 1
+    y = 0
+    print("Test 4 :", detecte_coordonnees_combinaison(grille, x, y, 0) == [(2, 0), (0, 0), (1, 0), (3, 0)])
+
+    # Test 5 : Cas complexe 1
+    grille = [
+        [1, 1, 1, 3],
+        [1, 2, 1, 1],
+        [1, 5, 4, 5],
+        [1, 1, 1, 1],
+    ]
+    x = 1
+    y = 0
+    print("Test 5 :", detecte_coordonnees_combinaison(grille, x, y, 0) == [(2, 0), (0, 0), (1, 0), (0, 1), (0, 2), (0, 3), (1, 3), (2, 3), (3, 3), (2, 1), (3, 1)])
+
+    # Test 6 : Cas complexe 2
+    grille = [
+        [1, 5, 3, 1],
+        [5, 2, 1, 1],
+        [2, 1, 1, 5],
+        [1, 1, 1, 5],
+    ]
+    x = 1
+    y = 3
+    print("Test 6 :", detecte_coordonnees_combinaison(grille, x, y, 0) == [(2, 3), (0, 3), (1, 2), (1, 3), (2, 2), (2, 3), (2, 1), (3, 1), (3, 0)])
+
+    # Test 6 : Cas rien
+    grille = [
+        [1, 5, 3, 1],
+        [5, 2, 1, 1],
+        [2, 1, 1, 5],
+        [1, 1, 1, 5],
+    ]
+    x = 1
+    y = 0
+    print("Test 7 :", detecte_coordonnees_combinaison(grille, x, y, 0) == [])
+
+
 def affichage_grille(grille, nb_type_bonbons):
     """
     Affiche la grille de jeu "grille" contenant au
@@ -143,6 +228,7 @@ def detecte_voisins(grille, x, y):
                     voisins.append((i, j))
     return voisins
 
+
 def detecte_adjacents(grille, x, y, type):
     """
     Detecte les bonbons du même type dans les cases autours d'un bonbon de type 'type' (pas en diagonale)
@@ -177,6 +263,7 @@ def detecte_adjacents(grille, x, y, type):
 
     return voisins
 
+
 def detecte_combinaison_centree(voisins, x, y):
     """
     Detecte si une combinaison a lieu autours du bonbon de coordonnées (x, y)
@@ -198,7 +285,8 @@ def detecte_combinaison_centree(voisins, x, y):
 
     return (x - 1, y) in voisins and (x + 1, y) in voisins or (x, y - 1) in voisins and (x, y + 1) in voisins
 
-def detecte_coordonnees_combinaison(grille, x, y, step):
+
+def detecte_coordonnees_combinaison(grille, x, y, etape): # etape SEULEMENT UTILISEE POUR L'INTERFACE
     """
     Renvoie une liste contenant les coordonnées de tous les bonbons
     appartenant à la combinaison du bonbon (x, y).
@@ -211,35 +299,37 @@ def detecte_coordonnees_combinaison(grille, x, y, step):
         Correspond à la coordonnée le long d'une ligne du bonbon qu'on veut étudier.
     y : int
         Correspond à la coordonnée le long d'une colonne du bonbon qu'on veut étudier.
-    step : int
+    etape : int
         Correspond au nombre de fois qu'on a déjà enlevé des combinaisons (utilisé par l'interface)
 
     Returns
     -------
-    nb : int
-        Le nombre de cases faisant partie d'une combinaison
+    bonbons_combinaison: list
+        La liste des cases faisant partie d'une combinaison
     """
 
-    nb = 0
     combinaison = []
+    bonbons_combinaison = []
     voisins = detecte_adjacents(grille, x, y, grille[y][x])
     # check si il y a une combinaison autours du bonbon
     if detecte_combinaison_centree(voisins, x, y):
-        effacer_pion(grille, x, y, step)
+        effacer_pion(grille, x, y, etape)
         combinaison += voisins
-        nb += len(combinaison) + 1
+        bonbons_combinaison += voisins
+        bonbons_combinaison += [(x, y)]
 
         # on regarde chaque voisin, on ajoute tous les bonbons adjacents du même type pour chaque voisin et on enlève le bonbon
         while len(combinaison) != 0:
             case = combinaison.pop()
             if grille[case[1]][case[0]] != 0:
                 type = grille[case[1]][case[0]]
-                effacer_pion(grille, case[0], case[1], step)
+                effacer_pion(grille, case[0], case[1], etape)
                 combinaison += detecte_adjacents(grille, case[0], case[1], type)
-                nb += 1
-    return nb
+                bonbons_combinaison += detecte_adjacents(grille, case[0], case[1], type)
+    return bonbons_combinaison
 
-def detecte_toutes_combinaisons(grille, step):
+
+def detecte_toutes_combinaisons(grille, etape):
     """
     Detecte l'ensemble des combinaisons présentes sur la grille
 
@@ -247,34 +337,25 @@ def detecte_toutes_combinaisons(grille, step):
     ----------
     grille : list
         Correspond à notre liste2D de base.
-    step : int
+    etape : int
         Correspond au nombre de fois qu'on a déjà enlevé des combinaisons (utilisé par l'interface)
 
     Returns
     -------
-    tot : int
-        Le nombre de cases total faisant partie d'une combinaison
+    total : list
+        La liste des cases au total faisant partie d'une combinaison
     """
 
-    tot = 0
+    total = []
     # pour chaque bonbon de la grille, on regarde si il y a une combinaison
     for x in range(len(grille)):
         for y in range(len(grille)):
             if grille[y][x] != 0:
-                tot += detecte_coordonnees_combinaison(grille, x, y, step)
-    return tot
+                total += detecte_coordonnees_combinaison(grille, x, y, etape)
+    return total 
 
 
-def test_detecte_coordonnes_combinaison():
-    """
-    Test la fonction detecte_coordonnees_combinaison(grille, i, j).
-    Pour chaque cas de test, affiche True si le test passe, False sinon
-    """
-
-    return
-
-
-def remplissage(grille, x, y, step):
+def remplissage(grille, x, y, etape):
     """
     Permet de remplir les cases vides avec de nouveau pions avec les coordonnées (x,y) de la case vide.
 
@@ -286,15 +367,15 @@ def remplissage(grille, x, y, step):
         Coordonnée en x (abscisse) du pion à remplir.
     y : int
         Coordonnée en y (ordonné) du pion à remplir.
-    step : int
+    etape : int
         Correspond au nombre de fois qu'on a déjà enlevé des combinaisons (utilisé par l'interface)
     """
 
     grille[y][x] = random.randint(1, 6)
-    interface.apparition(x, y, grille[y][x], step)
+    interface.apparition(x, y, grille[y][x], etape)
 
 
-def descente(grille, x, y, step):
+def descente(grille, x, y, etape):
     """
     Permet de faire descendre un pion au plus bas possible en fonction de ses coordonnées (x,y).
 
@@ -306,7 +387,7 @@ def descente(grille, x, y, step):
         Coordonnée en x (abscisse) du pion à descendre.
     y : int
         Coordonnée en y (ordonné) du pion à descendre.
-    step : int
+    etape : int
         Correspond au nombre de fois qu'on a déjà enlevé des combinaisons (utilisé par l'interface)
     """
 
@@ -320,9 +401,10 @@ def descente(grille, x, y, step):
     # on descend si il y avait des espaces
     if ybas != y:
         grille[ybas][x], grille[y][x] = grille[y][x], 0
-    interface.descente(x, y, x, ybas, t, step)
+    interface.descente(x, y, x, ybas, t, etape)
 
-def effacer_pion(grille, x, y, step):
+
+def effacer_pion(grille, x, y, etape):
     """
     Permet d'effacer un pion de coordonnée (x,y).
 
@@ -334,11 +416,11 @@ def effacer_pion(grille, x, y, step):
         Coordonnée en x (abscisse) du pion à effacer.
     y : int
         Coordonnée en y (ordonné) du pion à effacer.
-    step : int
+    etape : int
         Correspond au nombre de fois qu'on a déjà enlevé des combinaisons (utilisé par l'interface)
     """
 
-    interface.disparition(x, y, grille[y][x], step)
+    interface.disparition(x, y, grille[y][x], etape)
     grille[y][x] = 0
 
 
@@ -428,33 +510,33 @@ def enleve_combinaisons(grille):
 
     # on enleve les combinaisons, on descend les bonbons et on remplit les espaces vides jusqu'à ce qu'il n'y ait plus de combinaisons
 
-    step = 0
-    nb = detecte_toutes_combinaisons(grille, step)
-    tot = nb
+    etape = 0
+    bonbons_combinaison = detecte_toutes_combinaisons(grille, etape)
+    total = bonbons_combinaison
     
     for j in range(len(grille)-1, -1, -1):
         for i in range(len(grille)):
-            descente(grille, i, j, step)
+            descente(grille, i, j, etape)
 
     for i in range(len(grille)):
         for j in range(len(grille)):
             if grille[j][i] == 0:
-                remplissage(grille, i, j, step)
+                remplissage(grille, i, j, etape)
 
-    while nb != 0:
-        step += 1
+    while len(bonbons_combinaison) != 0:
+        etape += 1
         for j in range(len(grille)-1, -1, -1):
             for i in range(len(grille)):
-                descente(grille, i, j, step)
+                descente(grille, i, j, etape)
 
         for i in range(len(grille)):
             for j in range(len(grille)):
                 if grille[j][i] == 0:
-                    remplissage(grille, i, j, step)
+                    remplissage(grille, i, j, etape)
         
-        nb = detecte_toutes_combinaisons(grille, step)
-        tot += nb
-    return incrementer_score(tot)
+        bonbons_combinaison = detecte_toutes_combinaisons(grille, etape)
+        total += bonbons_combinaison
+    return incrementer_score(len(total))
 
 
 def incrementer_score(nb_pion_detruit):
@@ -479,50 +561,10 @@ def incrementer_score(nb_pion_detruit):
     return score
 
 
-# =============================================================================
-# def test_detecte_coordonnees_combinaison():
-#     """
-#     Test la fonction detecte_coordonnees_combinaison(grille, i, j).
-#     Pour chaque cas de test, affiche True si le test passe,
-#     False sinon
-#     """
-#
-#     # Test1: Description du cas testé
-#     grille =  # Donner une liste
-#     x =  # Donner un entier
-#     y =  # Donner un entier
-#     print(detecte_coordonnees_combinaison(grille, x, y) ==  # Résultat attendu
-#
-#     # Test2: Description du cas testé
-#     grille=# Donner une liste
-#     x=# Donner un entier
-#     y=# Donner un entier
-#     print(detecte_coordonnees_combinaison(grille, x, y) ==  # Résultat attendu
-#     # ...
-# =============================================================================
-
-
 def affichage_terminal(grille):
     for i in grille:
         print(*i, end="\n")
 
-
-"""if "__main__" == __name__:
-    score = int()
-    grille = creer_grille(int(input("taille de la grille : ")))
-
-    while not arret_du_jeu(grille):
-        print()
-        affichage_terminal(grille)
-        x1 = int(input("\nQuel bonbon voulez-vous échanger ?\nCoordonnée en x : "))
-        y1 = int(input("Coordonnée en y : "))
-        x2 = int(input("\nAvec quel bonbon ?\nCoordonnée en x : "))
-        y2 = int(input("Coordonnée en y : "))
-        echange(grille, x1, y1, x2, y2)
-
-        score += enleve_combinaisons(grille)
-    
-    print(f"\nLa partie est terminée, vous avez {score} points !")"""
 
 if "__main__" == __name__:
     ### PYGAME INIT
@@ -563,6 +605,8 @@ if "__main__" == __name__:
 
     interface.reset()
     ### FIN PYGAME INIT
+
+    test_detecte_coordonnees_combinaison()
 
     # on crée le score et la grille
     score = int()
